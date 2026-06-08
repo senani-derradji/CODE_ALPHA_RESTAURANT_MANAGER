@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Restaurant Manager</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=DM+Mono:wght@400;500&display=swap" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f8f7f4;
+  --surface: #ffffff;
+  --surface2: #f2f1ee;
+  --border: #e4e2dd;
+  --text: #1a1917;
+  --text2: #6b6860;
+  --text3: #a09e99;
+  --accent: #c8622a;
+  --accent-light: #fdf0e8;
+  --accent-hover: #b0541f;
+  --green: #2d7a4f;
+  --green-bg: #edf7f2;
+  --red: #c0392b;
+  --red-bg: #fdecea;
+  --yellow: #b07d2a;
+  --yellow-bg: #fdf5e6;
+  --blue: #2563b0;
+  --blue-bg: #eff4fd;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.11);
+}
+html, body, #root { height: 100%; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── Layout ── */
+.app { display: flex; height: 100vh; overflow: hidden; }
+.sidebar { width: 240px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+.sidebar-header { padding: 20px 20px 16px; border-bottom: 1px solid var(--border); }
+.sidebar-logo { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); }
+.sidebar-user { font-size: 12px; color: var(--text3); margin-top: 3px; }
+.sidebar-nav { flex: 1; padding: 10px; overflow-y: auto; }
+.nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text2); font-size: 13.5px; font-weight: 500; transition: background 0.12s, color 0.12s; position: relative; border: none; background: none; width: 100%; text-align: left; font-family: inherit; }
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+.nav-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+.sidebar-footer { padding: 12px 10px; border-top: 1px solid var(--border); }
+.main { flex: 1; overflow-y: auto; }
+.main-inner { max-width: 1100px; margin: 0 auto; padding: 32px 36px; }
+
+/* ── Cards ── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-header { padding: 16px 20px 12px; border-bottom: 1px solid var(--border); }
+.card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.card-desc { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.card-body { padding: 16px 20px; }
+
+/* ── Page headers ── */
+.page-header { margin-bottom: 24px; }
+.page-title { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+.page-subtitle { color: var(--text3); font-size: 13px; margin-top: 3px; }
+.page-header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+
+/* ── Buttons ── */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: background 0.12s, opacity 0.12s, box-shadow 0.12s; font-family: inherit; line-height: 1; white-space: nowrap; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover:not(:disabled) { background: var(--border); }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid transparent; }
+.btn-ghost:hover:not(:disabled) { background: var(--surface2); }
+.btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid #f5c6c2; }
+.btn-danger:hover:not(:disabled) { background: #fad5d2; }
+.btn-success-outline { background: var(--green-bg); color: var(--green); border: 1px solid #b7e2cb; }
+.btn-success-outline:hover:not(:disabled) { background: #d4eedd; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-icon { padding: 6px; }
+/* OAuth buttons */
+.btn-oauth { background: var(--surface); color: var(--text); border: 1px solid var(--border); width: 100%; justify-content: center; gap: 10px; padding: 9px 16px; font-size: 13.5px; font-weight: 500; }
+.btn-oauth:hover { background: var(--surface2); box-shadow: var(--shadow); }
+
+/* ── Inputs ── */
+.input, .select-input, .textarea { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; color: var(--text); background: var(--surface); transition: border 0.12s, box-shadow 0.12s; outline: none; }
+.input:focus, .select-input:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,98,42,0.12); }
+.input:disabled { background: var(--surface2); opacity: 0.7; cursor: not-allowed; }
+.label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 5px; }
+.form-group { margin-bottom: 14px; }
+.select-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6860' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 32px; cursor: pointer; }
+
+/* ── Badges ── */
+.badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.01em; }
+.badge-default { background: var(--blue-bg); color: var(--blue); }
+.badge-success { background: var(--green-bg); color: var(--green); }
+.badge-warning { background: var(--yellow-bg); color: var(--yellow); }
+.badge-danger { background: var(--red-bg); color: var(--red); }
+.badge-secondary { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+
+/* ── Data table ── */
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th { padding: 9px 14px; text-align: left; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+.tbl td { padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text); }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td { background: var(--surface2); }
+
+/* ── Auth pages ── */
+.auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); padding: 20px; }
+.auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-md); padding: 36px; width: 100%; max-width: 420px; }
+.auth-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.3px; }
+.auth-subtitle { font-size: 13px; color: var(--text3); margin-bottom: 24px; }
+.auth-footer { margin-top: 20px; font-size: 13px; color: var(--text3); text-align: center; }
+.auth-link { color: var(--accent); text-decoration: none; font-weight: 600; cursor: pointer; }
+.auth-link:hover { text-decoration: underline; }
+.divider { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: var(--text3); font-size: 12px; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.error-box { background: var(--red-bg); border: 1px solid #f5c6c2; color: var(--red); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; margin-bottom: 14px; }
+.success-box { background: var(--green-bg); border: 1px solid #b7e2cb; color: var(--green); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; margin-bottom: 14px; }
+.oauth-stack { display: flex; flex-direction: column; gap: 8px; }
+
+/* ── Stats ── */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.stat-label { font-size: 11px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+.stat-value { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+.stat-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* ── Grids ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+/* ── Item rows ── */
+.item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.item-row:last-child { border-bottom: none; }
+
+/* ── Toasts ── */
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { padding: 11px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; box-shadow: var(--shadow-md); animation: toastIn 0.2s ease; max-width: 320px; display: flex; align-items: center; gap: 8px; }
+.toast-default { background: var(--text); color: #fff; }
+.toast-success { background: var(--green); color: #fff; }
+.toast-error { background: var(--red); color: #fff; }
+@keyframes toastIn { from { transform: translateX(16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ── Modal ── */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.38); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.modal { background: var(--surface); border-radius: 14px; box-shadow: 0 8px 40px rgba(0,0,0,0.18); padding: 28px; width: 100%; max-width: 480px; animation: modalIn 0.15s ease; max-height: 90vh; overflow-y: auto; }
+@keyframes modalIn { from { transform: scale(0.97) translateY(4px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 18px; letter-spacing: -0.2px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+/* ── Empty & Loading ── */
+.empty { text-align: center; padding: 52px 20px; color: var(--text3); }
+.empty-icon { font-size: 36px; margin-bottom: 10px; }
+.loading { display: flex; align-items: center; justify-content: center; padding: 60px; color: var(--text3); font-size: 13px; gap: 8px; }
+
+/* ── Icons ── */
+svg.icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+/* ── Filter bar ── */
+.filter-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+.filter-btn { padding: 5px 14px; border-radius: 20px; font-size: 12.5px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text2); transition: all 0.12s; font-family: inherit; }
+.filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.filter-btn:hover:not(.active) { border-color: var(--text3); color: var(--text); }
+
+/* ── Qty controls ── */
+.qty-ctrl { display: flex; align-items: center; gap: 6px; }
+.qty-btn { width: 28px; height: 28px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text2); transition: background 0.1s; font-size: 16px; font-family: inherit; }
+.qty-btn:hover { background: var(--surface2); }
+.qty-num { width: 32px; text-align: center; font-weight: 700; font-size: 14px; }
+
+/* ── Table status cards ── */
+.table-card { border-radius: var(--radius); padding: 16px; transition: box-shadow 0.15s; }
+.table-card:hover { box-shadow: var(--shadow-md); }
+.table-available { background: var(--green-bg); border: 1px solid #b7e2cb; }
+.table-occupied { background: var(--red-bg); border: 1px solid #f5c6c2; }
+.table-reserved { background: var(--yellow-bg); border: 1px solid #e8d5a3; }
+
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+  .main-inner { padding: 20px 16px; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react" data-plugins="transform-class-properties">
+const { useState, useEffect, useCallback, createContext, useContext } = React;
+
+// ─── Constants ────────────────────────────────────────────────────────────────
+// When served by FastAPI (http/https), use same origin — no CORS issues.
+// When opened as a local file (file://), fall back to saved config or localhost.
+function getApiBase() {
+  const proto = window.location.protocol;
+  if (proto === 'http:' || proto === 'https:') return window.location.origin;
+  return localStorage.getItem('api_base_url') || 'http://localhost:8000';
+}
+let API_BASE = getApiBase();
+function setApiBase(url) {
+  const clean = url.replace(/\/$/, '');
+  localStorage.setItem('api_base_url', clean);
+  API_BASE = clean;
+}
+
+// ─── API Client ───────────────────────────────────────────────────────────────
+class ApiClient {
+  constructor() {
+    this.isRefreshing = false;
+    this.refreshSubs = [];
+  }
+
+  getAt() { return localStorage.getItem('access_token'); }
+  getRt() { return localStorage.getItem('refresh_token'); }
+  setTokens(at, rt) {
+    localStorage.setItem('access_token', at);
+    if (rt) localStorage.setItem('refresh_token', rt);
+  }
+  clearTokens() {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+  }
+
+  async refreshAt() {
+    const rt = this.getRt();
+    if (!rt) throw new Error('No refresh token');
+    const res = await fetch(`${API_BASE}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: rt })
+    });
+    if (!res.ok) { this.clearTokens(); navigate('/login'); throw new Error('Session expired'); }
+    const d = await res.json();
+    this.setTokens(d.access_token);
+    return d.access_token;
+  }
+
+  async request(endpoint, options = {}, requireAuth = true) {
+    const url = `${API_BASE}${endpoint}`;
+    const headers = { ...options.headers };
+    if (requireAuth) {
+      const t = this.getAt();
+      if (t) headers['Authorization'] = `Bearer ${t}`;
+    }
+    if (options.body && !(options.body instanceof URLSearchParams) && !(options.body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json';
+    }
+    let res = await fetch(url, { ...options, headers });
+
+    if (res.status === 401 && requireAuth) {
+      if (!this.isRefreshing) {
+        this.isRefreshing = true;
+        try {
+          const nt = await this.refreshAt();
+          this.isRefreshing = false;
+          this.refreshSubs.forEach(cb => cb(nt));
+          this.refreshSubs = [];
+        } catch (e) {
+          this.isRefreshing = false;
+          throw e;
+        }
+      }
+      const nt = await new Promise(resolve => this.refreshSubs.push(resolve));
+      headers['Authorization'] = `Bearer ${nt}`;
+      res = await fetch(url, { ...options, headers });
+    }
+    if (res.status === 204) return null;
+    if (!res.ok) {
+      let e;
+      try { e = await res.json(); } catch (_) { throw new Error(`HTTP ${res.status}`); }
+      throw new Error(typeof e.detail === 'string' ? e.detail : (Array.isArray(e.detail) ? e.detail[0]?.msg : 'Request failed'));
+    }
+    return res.json();
+  }
+
+  // ── Auth ──
+  register(username, email, password) {
+    return this.request('/auth/register', { method: 'POST', body: JSON.stringify({ username, email, password }) }, false);
+  }
+  async login(username, password) {
+    const body = new URLSearchParams({ username, password });
+    const d = await this.request('/auth/login', { method: 'POST', body }, false);
+    this.setTokens(d.access_token, d.refresh_token);
+    return d;
+  }
+  async logout() {
+    try { await this.request('/auth/logout', { method: 'POST' }); } finally { this.clearTokens(); }
+  }
+  getCurrentUser() { return this.request('/auth/me'); }
+  verifyEmail(token) { return this.request(`/auth/verify-email?token=${token}`, {}, false); }
+  changePassword(cp, np) {
+    return this.request('/auth/me/password', { method: 'POST', body: JSON.stringify({ current_password: cp, new_password: np }) });
+  }
+  requestPasswordReset(email) {
+    return this.request('/auth/password-reset/request', { method: 'POST', body: JSON.stringify({ email }) }, false);
+  }
+
+  // ── Menu ──
+  getMenuItems(availableOnly = false) {
+    return this.request(`/menu/?available_only=${availableOnly}`, {}, false);
+  }
+  createMenuItem(data) { return this.request('/menu/', { method: 'POST', body: JSON.stringify(data) }); }
+  updateMenuItem(id, data) { return this.request(`/menu/${id}`, { method: 'PATCH', body: JSON.stringify(data) }); }
+  deleteMenuItem(id) { return this.request(`/menu/${id}`, { method: 'DELETE' }); }
+  getCategories() { return this.request('/menu/categories', {}, false); }
+  createCategory(name) { return this.request('/menu/categories', { method: 'POST', body: JSON.stringify({ name }) }); }
+  deleteCategory(id) { return this.request(`/menu/categories/${id}`, { method: 'DELETE' }); }
+
+  // ── Orders ──
+  createOrder(data) { return this.request('/orders/', { method: 'POST', body: JSON.stringify(data) }); }
+  getOrders(status) {
+    const q = status ? `?status=${status}` : '';
+    return this.request(`/orders/${q}`);
+  }
+  updateOrderStatus(id, status) {
+    return this.request(`/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+  }
+  deleteOrder(id) { return this.request(`/orders/${id}`, { method: 'DELETE' }); }
+
+  // ── Tables ──
+  getTables(status) {
+    const q = status ? `?status=${status}` : '';
+    return this.request(`/tables/${q}`, {}, false);
+  }
+  createTable(data) { return this.request('/tables/', { method: 'POST', body: JSON.stringify(data) }); }
+  updateTable(id, data) { return this.request(`/tables/${id}`, { method: 'PATCH', body: JSON.stringify(data) }); }
+  deleteTable(id) { return this.request(`/tables/${id}`, { method: 'DELETE' }); }
+
+  // ── Reservations ──
+  getReservations(status) {
+    const q = status ? `?status=${status}` : '';
+    return this.request(`/reservations/${q}`);
+  }
+  createReservation(data) { return this.request('/reservations/', { method: 'POST', body: JSON.stringify(data) }); }
+  updateReservationStatus(id, status) {
+    return this.request(`/reservations/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+  }
+  deleteReservation(id) { return this.request(`/reservations/${id}`, { method: 'DELETE' }); }
+
+  // ── Inventory ──
+  getInventory() { return this.request('/inventory/'); }
+  getLowStock() { return this.request('/inventory/low-stock'); }
+  createInventoryItem(data) { return this.request('/inventory/', { method: 'POST', body: JSON.stringify(data) }); }
+  updateInventoryItem(id, data) { return this.request(`/inventory/${id}`, { method: 'PATCH', body: JSON.stringify(data) }); }
+  deleteInventoryItem(id) { return this.request(`/inventory/${id}`, { method: 'DELETE' }); }
+
+  // ── Reports ──
+  getDailySales(day) {
+    const q = day ? `?day=${day}` : '';
+    return this.request(`/reports/daily-sales${q}`);
+  }
+  getTopItems(limit = 5) { return this.request(`/reports/top-items?limit=${limit}`); }
+  getStockAlerts() { return this.request('/reports/stock-alerts'); }
+  getOverview() { return this.request('/reports/overview'); }
+
+  // ── Users (admin) ──
+  getUsers() { return this.request('/auth/users'); }
+  deactivateUser(id) { return this.request(`/auth/users/${id}/deactivate`, { method: 'PATCH' }); }
+  activateUser(id) { return this.request(`/auth/users/${id}/activate`, { method: 'PATCH' }); }
+}
+
+const api = new ApiClient();
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+const fmtCurrency = n => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
+const fmtDate = s => new Date(s).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+const fmtDateTime = s => new Date(s).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+// ─── Hash router ──────────────────────────────────────────────────────────────
+function useRoute() {
+  const getPath = () => {
+    const h = window.location.hash;
+    if (!h || h === '#') return '/';
+    const path = h.slice(1).split('?')[0];
+    return path || '/';
+  };
+  const [route, setRoute] = useState(getPath);
+  useEffect(() => {
+    const handler = () => setRoute(getPath());
+    window.addEventListener('hashchange', handler);
+    return () => window.removeEventListener('hashchange', handler);
+  }, []);
+  return route;
+}
+
+function navigate(path) {
+  window.location.hash = '#' + path;
+}
+
+// ─── Toast context ────────────────────────────────────────────────────────────
+const ToastCtx = createContext(null);
+
+function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([]);
+  const toast = useCallback((msg, type = 'default') => {
+    const id = Date.now() + Math.random();
+    setToasts(t => [...t, { id, msg, type }]);
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3500);
+  }, []);
+  return (
+    <ToastCtx.Provider value={toast}>
+      {children}
+      <div className="toast-container">
+        {toasts.map(t => (
+          <div key={t.id} className={`toast toast-${t.type}`}>
+            {t.type === 'success' ? '✓' : t.type === 'error' ? '✕' : '●'} {t.msg}
+          </div>
+        ))}
+      </div>
+    </ToastCtx.Provider>
+  );
+}
+const useToast = () => useContext(ToastCtx);
+
+// ─── Auth context ─────────────────────────────────────────────────────────────
+const AuthCtx = createContext(null);
+
+function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem('access_token');
+    if (token) {
+      api.getCurrentUser()
+        .then(setUser)
+        .catch(() => api.clearTokens())
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  const login = async (username, password) => {
+    await api.login(username, password);
+    const userData = await api.getCurrentUser();
+    setUser(userData);
+  };
+  const logout = async () => { await api.logout(); setUser(null); };
+  const register = async (username, email, password) => { await api.register(username, email, password); };
+  const refreshUser = async () => { const d = await api.getCurrentUser(); setUser(d); };
+
+  return (
+    <AuthCtx.Provider value={{ user, loading, login, logout, register, refreshUser }}>
+      {children}
+    </AuthCtx.Provider>
+  );
+}
+const useAuth = () => useContext(AuthCtx);
+
+// ─── Icons ────────────────────────────────────────────────────────────────────
+function Icon({ name, size = 16, color = 'currentColor' }) {
+  const paths = {
+    dashboard: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></>,
+    menu: <><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></>,
+    orders: <><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></>,
+    tables: <><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></>,
+    calendar: <><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></>,
+    inventory: <><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27,6.96 12,12.01 20.73,6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></>,
+    users: <><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></>,
+    reports: <><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></>,
+    profile: <><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>,
+    logout: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></>,
+    plus: <><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>,
+    edit: <><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></>,
+    trash: <><polyline points="3,6 5,6 21,6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></>,
+    alert: <><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></>,
+    check: <polyline points="20,6 9,17 4,12"/>,
+    x: <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,
+    minus: <line x1="5" y1="12" x2="19" y2="12"/>,
+    dollar: <><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></>,
+    trending: <><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/><polyline points="17,6 23,6 23,12"/></>,
+  };
+  return (
+    <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {paths[name] || null}
+    </svg>
+  );
+}
+
+// Google / Microsoft SVG logos
+function GoogleLogo() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+    </svg>
+  );
+}
+
+function MicrosoftLogo() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 23 23">
+      <rect x="1" y="1" width="10" height="10" fill="#f25022"/>
+      <rect x="12" y="1" width="10" height="10" fill="#7fba00"/>
+      <rect x="1" y="12" width="10" height="10" fill="#00a4ef"/>
+      <rect x="12" y="12" width="10" height="10" fill="#ffb900"/>
+    </svg>
+  );
+}
+
+// ─── Server Config Banner (file:// mode only) ─────────────────────────────────
+function ServerConfigBanner() {
+  const isFile = window.location.protocol === 'file:';
+  const [url, setUrl] = useState(API_BASE);
+  const [saved, setSaved] = useState(false);
+  const [open, setOpen] = useState(isFile);
+
+  if (!isFile) return null;
+
+  const handleSave = () => {
+    if (!url.startsWith('http')) { alert('URL must start with http:// or https://'); return; }
+    setApiBase(url);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  return (
+    <div style={{
+      position: 'fixed', top: 0, left: 0, right: 0, zIndex: 9000,
+      background: '#1e293b', color: '#f1f5f9', fontSize: 12,
+      display: 'flex', alignItems: 'center', gap: 10, padding: '8px 16px',
+      boxShadow: '0 2px 8px rgba(0,0,0,0.3)'
+    }}>
+      <span style={{ color: '#fbbf24', fontWeight: 700, flexShrink: 0 }}>⚠ File mode</span>
+      <span style={{ color: '#94a3b8', flexShrink: 0 }}>API server URL:</span>
+      {open ? (
+        <>
+          <input
+            style={{ flex: 1, maxWidth: 300, padding: '4px 8px', borderRadius: 4, border: '1px solid #475569', background: '#0f172a', color: '#f1f5f9', fontSize: 12, outline: 'none' }}
+            value={url}
+            onChange={e => setUrl(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && handleSave()}
+            placeholder="http://localhost:8000"
+          />
+          <button
+            onClick={handleSave}
+            style={{ padding: '4px 12px', borderRadius: 4, border: 'none', background: saved ? '#16a34a' : '#3b82f6', color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer', flexShrink: 0 }}
+          >
+            {saved ? '✓ Saved' : 'Save'}
+          </button>
+          <button onClick={() => setOpen(false)} style={{ padding: '4px 8px', borderRadius: 4, border: 'none', background: 'transparent', color: '#94a3b8', fontSize: 12, cursor: 'pointer', flexShrink: 0 }}>✕</button>
+        </>
+      ) : (
+        <>
+          <code style={{ color: '#67e8f9', flex: 1 }}>{API_BASE}</code>
+          <button onClick={() => setOpen(true)} style={{ padding: '4px 10px', borderRadius: 4, border: '1px solid #475569', background: 'transparent', color: '#94a3b8', fontSize: 11, cursor: 'pointer', flexShrink: 0 }}>Change</button>
+        </>
+      )}
+      <span style={{ color: '#64748b', flexShrink: 0 }}>— Open <code style={{ color: '#67e8f9' }}>http://localhost:8000</code> in browser instead to avoid this</span>
+    </div>
+  );
+}
+
+// ─── Modal ────────────────────────────────────────────────────────────────────
+function Modal({ title, onClose, children, footer }) {
+  useEffect(() => {
+    const handler = e => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [onClose]);
+
+  return (
+    <div className="modal-backdrop" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className="modal">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+          <div className="modal-title" style={{ margin: 0 }}>{title}</div>
+          <button className="btn btn-ghost btn-icon" onClick={onClose}><Icon name="x" size={18}/></button>
+        </div>
+        {children}
+        {footer && <div className="modal-footer">{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+// ─── Sidebar / Layout ─────────────────────────────────────────────────────────
+function Layout({ page }) {
+  const { user, logout } = useAuth();
+  const route = useRoute();
+  const toast = useToast();
+  const [lowStock, setLowStock] = useState(0);
+
+  useEffect(() => {
+    if (user) api.getLowStock().then(items => setLowStock(items.length)).catch(() => {});
+  }, [user]);
+
+  const handleLogout = async () => {
+    try { await logout(); } catch (_) {}
+    navigate('/login');
+  };
+
+  const navItems = [
+    { path: '/dashboard', label: 'Dashboard', icon: 'dashboard', roles: ['admin', 'staff', 'user'] },
+    { path: '/menu', label: 'Menu', icon: 'menu', roles: ['admin', 'staff', 'user'] },
+    { path: '/orders', label: 'Orders', icon: 'orders', roles: ['admin', 'staff', 'user'] },
+    { path: '/tables', label: 'Tables', icon: 'tables', roles: ['admin', 'staff', 'user'] },
+    { path: '/reservations', label: 'Reservations', icon: 'calendar', roles: ['admin', 'staff', 'user'] },
+    { path: '/inventory', label: 'Inventory', icon: 'inventory', roles: ['admin', 'staff', 'user'], badge: lowStock },
+    { path: '/admin/users', label: 'Users', icon: 'users', roles: ['admin'] },
+    { path: '/admin/reports', label: 'Reports', icon: 'reports', roles: ['admin'] },
+  ].filter(i => user && i.roles.includes(user.role));
+
+  return (
+    <div className="app">
+      <aside className="sidebar">
+        <div className="sidebar-header">
+          <div className="sidebar-logo">🍽 Restaurant Manager</div>
+          {user && <div className="sidebar-user">{user.username} · {user.role}</div>}
+        </div>
+        <nav className="sidebar-nav">
+          {navItems.map(item => (
+            <button
+              key={item.path}
+              className={`nav-item${route === item.path || (item.path !== '/' && route.startsWith(item.path + '/')) ? ' active' : ''}`}
+              onClick={() => navigate(item.path)}
+            >
+              <Icon name={item.icon} size={16}/>
+              {item.label}
+              {item.badge > 0 && <span className="nav-badge">{item.badge}</span>}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-footer">
+          <button className="nav-item" style={{ width: '100%' }} onClick={() => navigate('/profile')}>
+            <Icon name="profile" size={16}/> Profile
+          </button>
+          <button className="nav-item" style={{ width: '100%', color: 'var(--red)' }} onClick={handleLogout}>
+            <Icon name="logout" size={16}/> Logout
+          </button>
+        </div>
+      </aside>
+      <main className="main">
+        <div className="main-inner">{page}</div>
+      </main>
+    </div>
+  );
+}
+
+// ─── Login Page ───────────────────────────────────────────────────────────────
+function LoginPage() {
+  const { login } = useAuth();
+  const toast = useToast();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async e => {
+    e.preventDefault(); setError(''); setLoading(true);
+    try { await login(username, password); navigate('/dashboard'); }
+    catch (err) { setError(err.message || 'Login failed'); }
+    finally { setLoading(false); }
+  };
+
+  return (
+    <div className="auth-wrap" style={{ paddingTop: window.location.protocol === 'file:' ? 60 : 20 }}>
+      <ServerConfigBanner/>
+      <div className="auth-card">
+        <div className="auth-title">Welcome back</div>
+        <div className="auth-subtitle">Sign in to your restaurant management account</div>
+        {error && <div className="error-box">{error}</div>}
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label className="label">Username</label>
+            <input className="input" value={username} onChange={e => setUsername(e.target.value)} required disabled={loading} autoComplete="username" autoFocus/>
+          </div>
+          <div className="form-group">
+            <label className="label">Password</label>
+            <input className="input" type="password" value={password} onChange={e => setPassword(e.target.value)} required disabled={loading} autoComplete="current-password"/>
+          </div>
+          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '10px' }} disabled={loading}>
+            {loading ? 'Signing in…' : 'Sign In'}
+          </button>
+        </form>
+        <div className="divider">or continue with</div>
+        <div className="oauth-stack">
+          <button className="btn btn-oauth" onClick={() => { window.location.href = API_BASE + '/auth/google'; }}>
+            <GoogleLogo/> Continue with Google
+          </button>
+          <button className="btn btn-oauth" onClick={() => { window.location.href = API_BASE + '/auth/microsoft'; }}>
+            <MicrosoftLogo/> Continue with Microsoft
+          </button>
+        </div>
+        <div className="auth-footer">
+          <span className="auth-link" onClick={() => navigate('/forgot-password')}>Forgot password?</span>
+          <span style={{ margin: '0 8px' }}>·</span>
+          Don't have an account?{' '}
+          <span className="auth-link" onClick={() => navigate('/register')}>Sign up</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Register Page ────────────────────────────────────────────────────────────
+function RegisterPage() {
+  const { register } = useAuth();
+  const toast = useToast();
+  const [form, setForm] = useState({ username: '', email: '', password: '' });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  const handleSubmit = async e => {
+    e.preventDefault(); setError(''); setLoading(true);
+    try { await register(form.username, form.email, form.password); setSuccess(true); }
+    catch (err) { setError(err.message || 'Registration failed'); }
+    finally { setLoading(false); }
+  };
+
+  if (success) return (
+    <div className="auth-wrap">
+      <div className="auth-card">
+        <div className="auth-title">✓ Registration successful!</div>
+        <div className="auth-subtitle">Check your email to verify your account</div>
+        <p style={{ color: 'var(--text2)', fontSize: 13, marginBottom: 20 }}>
+          We sent a verification link to <strong>{form.email}</strong>. Click it before logging in.
+        </p>
+        <button className="btn btn-primary" style={{ width: '100%', padding: '10px' }} onClick={() => navigate('/login')}>Go to Login</button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="auth-wrap" style={{ paddingTop: window.location.protocol === 'file:' ? 60 : 20 }}>
+      <ServerConfigBanner/>
+      <div className="auth-card">
+        <div className="auth-title">Create account</div>
+        <div className="auth-subtitle">Sign up for restaurant management</div>
+        {error && <div className="error-box">{error}</div>}
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label className="label">Username</label>
+            <input className="input" value={form.username} onChange={e => set('username', e.target.value)} required disabled={loading} autoFocus autoComplete="username"/>
+          </div>
+          <div className="form-group">
+            <label className="label">Email</label>
+            <input className="input" type="email" value={form.email} onChange={e => set('email', e.target.value)} required disabled={loading} autoComplete="email"/>
+          </div>
+          <div className="form-group">
+            <label className="label">Password</label>
+            <input className="input" type="password" value={form.password} onChange={e => set('password', e.target.value)} required disabled={loading} minLength={8} autoComplete="new-password"/>
+            <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 4 }}>At least 8 characters</div>
+          </div>
+          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '10px' }} disabled={loading}>
+            {loading ? 'Creating account…' : 'Create Account'}
+          </button>
+        </form>
+        <div className="divider">or sign up with</div>
+        <div className="oauth-stack">
+          <button className="btn btn-oauth" onClick={() => { window.location.href = API_BASE + '/auth/google'; }}>
+            <GoogleLogo/> Continue with Google
+          </button>
+          <button className="btn btn-oauth" onClick={() => { window.location.href = API_BASE + '/auth/microsoft'; }}>
+            <MicrosoftLogo/> Continue with Microsoft
+          </button>
+        </div>
+        <div className="auth-footer">
+          Already have an account?{' '}
+          <span className="auth-link" onClick={() => navigate('/login')}>Sign in</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Forgot Password ──────────────────────────────────────────────────────────
+function ForgotPasswordPage() {
+  const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = async e => {
+    e.preventDefault(); setLoading(true);
+    try { await api.requestPasswordReset(email); } catch (_) {}
+    setLoading(false); setSubmitted(true);
+  };
+
+  if (submitted) return (
+    <div className="auth-wrap">
+      <div className="auth-card">
+        <div className="auth-title">Check your email</div>
+        <div className="auth-subtitle">Password reset link sent</div>
+        <p style={{ color: 'var(--text2)', fontSize: 13, marginBottom: 20 }}>
+          If that email is registered, a reset link has been sent.
+        </p>
+        <button className="btn btn-primary" style={{ width: '100%' }} onClick={() => navigate('/login')}>Back to Login</button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="auth-wrap">
+      <div className="auth-card">
+        <div className="auth-title">Reset password</div>
+        <div className="auth-subtitle">Enter your email to receive a reset link</div>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label className="label">Email</label>
+            <input className="input" type="email" value={email} onChange={e => setEmail(e.target.value)} required disabled={loading} autoFocus/>
+          </div>
+          <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={loading}>
+            {loading ? 'Sending…' : 'Send Reset Link'}
+          </button>
+        </form>
+        <div className="auth-footer">
+          <span className="auth-link" onClick={() => navigate('/login')}>← Back to login</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Verify Email ─────────────────────────────────────────────────────────────
+function VerifyEmailPage() {
+  const [status, setStatus] = useState('loading');
+  const [msg, setMsg] = useState('');
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    const qIdx = hash.indexOf('?');
+    const params = new URLSearchParams(qIdx >= 0 ? hash.slice(qIdx + 1) : '');
+    const token = params.get('token');
+    if (!token) { setStatus('error'); setMsg('No verification token provided.'); return; }
+    api.verifyEmail(token)
+      .then(d => { setStatus('success'); setMsg(d && d.message ? d.message : 'Email verified successfully.'); })
+      .catch(e => { setStatus('error'); setMsg(e.message || 'Verification failed.'); });
+  }, []);
+
+  return (
+    <div className="auth-wrap">
+      <div className="auth-card">
+        <div className="auth-title">
+          {status === 'loading' ? 'Verifying email…' : status === 'success' ? '✓ Email Verified' : '✕ Verification Failed'}
+        </div>
+        {status !== 'loading' && (
+          <>
+            <p style={{ color: 'var(--text2)', fontSize: 13, margin: '12px 0 20px' }}>{msg}</p>
+            {status === 'success' && (
+              <button className="btn btn-primary" style={{ width: '100%' }} onClick={() => navigate('/login')}>Go to Login</button>
+            )}
+            {status === 'error' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <button className="btn btn-primary" style={{ width: '100%' }} onClick={() => navigate('/register')}>Register Again</button>
+                <button className="btn btn-secondary" style={{ width: '100%' }} onClick={() => navigate('/login')}>Back to Login</button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── OAuth Callback ───────────────────────────────────────────────────────────
+function OAuthCallbackPage() {
+  useEffect(() => {
+    const hash = window.location.hash;
+    const qIdx = hash.indexOf('?');
+    const params = new URLSearchParams(qIdx >= 0 ? hash.slice(qIdx + 1) : '');
+    // Also try query string in case server redirects without hash
+    const searchParams = new URLSearchParams(window.location.search);
+    const at = params.get('access_token') || searchParams.get('access_token');
+    const rt = params.get('refresh_token') || searchParams.get('refresh_token');
+    if (at && rt) {
+      localStorage.setItem('access_token', at);
+      localStorage.setItem('refresh_token', rt);
+      navigate('/dashboard');
+    } else {
+      navigate('/login');
+    }
+  }, []);
+
+  return (
+    <div className="auth-wrap">
+      <div className="auth-card">
+        <div className="auth-title">Completing sign in…</div>
+        <div style={{ color: 'var(--text3)', fontSize: 13, marginTop: 8 }}>Please wait while we redirect you.</div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Dashboard ────────────────────────────────────────────────────────────────
+function DashboardPage() {
+  const { user } = useAuth();
+  const toast = useToast();
+  const [overview, setOverview] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (user && user.role === 'admin') {
+      api.getOverview()
+        .then(setOverview)
+        .catch(e => toast(e.message || 'Failed to load overview', 'error'))
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+    }
+  }, [user]);
+
+  if (loading) return <div className="loading">Loading…</div>;
+
+  if (user && user.role === 'admin' && overview) return (
+    <div>
+      <div className="page-header">
+        <div className="page-title">Dashboard</div>
+        <div className="page-subtitle">Overview of your restaurant operations</div>
+      </div>
+      <div className="stats-grid">
+        {[
+          { label: 'Total Tables', value: overview.tables.total, sub: `${overview.tables.available} available · ${overview.tables.occupied} occupied`, icon: 'tables' },
+          { label: 'Active Orders', value: overview.active_orders, sub: 'Pending, confirmed or preparing', icon: 'orders' },
+          { label: 'Total Revenue', value: fmtCurrency(overview.total_revenue_all_time), sub: 'All-time (served orders only)', icon: 'dollar' },
+          { label: 'Low Stock Items', value: overview.low_stock_items, sub: 'Items below threshold', icon: 'alert' },
+        ].map(s => (
+          <div key={s.label} className="stat-card">
+            <div className="stat-label">{s.label} <Icon name={s.icon} size={14}/></div>
+            <div className="stat-value">{s.value}</div>
+            <div className="stat-sub">{s.sub}</div>
+          </div>
+        ))}
+      </div>
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-header"><div className="card-title">Table Status</div></div>
+          <div className="card-body">
+            {[['Available', 'var(--green)', overview.tables.available], ['Occupied', 'var(--red)', overview.tables.occupied], ['Reserved', 'var(--yellow)', overview.tables.total - overview.tables.available - overview.tables.occupied]].map(([l, c, v]) => (
+              <div key={l} className="item-row">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div style={{ width: 10, height: 10, borderRadius: '50%', background: c }}/>
+                  {l}
+                </div>
+                <strong>{v}</strong>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-header"><div className="card-title">Quick Stats</div></div>
+          <div className="card-body">
+            <div className="item-row"><span style={{ color: 'var(--text2)' }}>Active orders</span><strong>{overview.active_orders}</strong></div>
+            <div className="item-row"><span style={{ color: 'var(--text2)' }}>Avg revenue / table</span><strong>{overview.tables.total > 0 ? fmtCurrency(overview.total_revenue_all_time / overview.tables.total) : '$0.00'}</strong></div>
+            {overview.low_stock_items > 0 && (
+              <div className="item-row" style={{ color: 'var(--red)' }}>
+                <span>⚠ Low stock alerts</span><strong>{overview.low_stock_items}</strong>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div>
+      <div className="page-header">
+        <div className="page-title">Welcome, {user ? user.username : ''}!</div>
+        <div className="page-subtitle">Manage restaurant operations</div>
+      </div>
+      <div className="grid-3">
+        {[
+          { icon: 'menu', title: 'Menu', sub: 'Browse and manage menu items', path: '/menu' },
+          { icon: 'orders', title: 'Orders', sub: 'View and manage orders', path: '/orders' },
+          { icon: 'tables', title: 'Tables', sub: 'Manage table availability', path: '/tables' },
+        ].map(c => (
+          <div key={c.title} className="card" style={{ padding: 24, cursor: 'pointer' }} onClick={() => navigate(c.path)}>
+            <div style={{ marginBottom: 10, color: 'var(--accent)' }}><Icon name={c.icon} size={28}/></div>
+            <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>{c.title}</div>
+            <div style={{ color: 'var(--text3)', fontSize: 13 }}>{c.sub}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── Menu Page ────────────────────────────────────────────────────────────────
+function MenuPage() {
+  const { user } = useAuth();
+  const toast = useToast();
+  const [items, setItems] = useState([]);
+  const [cats, setCats] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [catFilter, setCatFilter] = useState('all');
+  const [modal, setModal] = useState(null); // null | {item?: MenuItem}
+  const canEdit = user && (user.role === 'admin' || user.role === 'staff');
+  const canDelete = user && user.role === 'admin';
+
+  const load = async () => {
+    try {
+      const [i, c] = await Promise.all([api.getMenuItems(), api.getCategories()]);
+      setItems(i); setCats(c);
+    } catch (e) { toast(e.message || 'Failed to load menu', 'error'); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { load(); }, []);
+
+  const handleSave = async data => {
+    try {
+      if (modal && modal.item) {
+        await api.updateMenuItem(modal.item.id, data);
+        toast('Menu item updated', 'success');
+      } else {
+        await api.createMenuItem(data);
+        toast('Menu item created', 'success');
+      }
+      setModal(null); load();
+    } catch (e) { toast(e.message || 'Operation failed', 'error'); }
+  };
+
+  const handleDelete = async id => {
+    if (!confirm('Delete this item?')) return;
+    try { await api.deleteMenuItem(id); toast('Deleted', 'success'); load(); }
+    catch (e) { toast(e.message, 'error'); }
+  };
+
+  const filtered = catFilter === 'all' ? items : items.filter(i => i.category && i.category.id === parseInt(catFilter));
+
+  if (loading) return <div className="loading">Loading…</div>;
+
+  return (
+    <div>
+      <div className="page-header-row">
+        <div><div className="page-title">Menu</div><div className="page-subtitle">Browse and manage menu items</div></div>
+        {canEdit && (
+          <button className="btn btn-primary" onClick={() => setModal({})}>
+            <Icon name="plus" size={14}/> Add Item
+          </button>
+        )}
+      </div>
+      <div className="filter-bar">
+        <button className={`filter-btn${catFilter === 'all' ? ' active' : ''}`} onClick={() => setCatFilter('all')}>All</button>
+        {cats.map(c => (
+          <button key={c.id} className={`filter-btn${catFilter === c.id.toString() ? ' active' : ''}`} onClick={() => setCatFilter(c.id.toString())}>{c.name}</button>
+        ))}
+      </div>
+      <div className="grid-3">
+        {filtered.map(item => (
+          <div key={item.id} className="card">
+            <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div>
+                <div className="card-title">{item.name}</div>
+                <div className="card-desc">{item.category ? item.category.name : 'Uncategorized'}</div>
+              </div>
+              <span className={`badge ${item.is_available ? 'badge-success' : 'badge-secondary'}`}>
+                {item.is_available ? 'Available' : 'Unavailable'}
+              </span>
+            </div>
+            <div className="card-body">
+              <p style={{ color: 'var(--text2)', fontSize: 13, marginBottom: 12, minHeight: 18 }}>
+                {item.description || 'No description'}
+              </p>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: 18, fontWeight: 700 }}>{fmtCurrency(item.price)}</span>
+                {canEdit && (
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button className="btn btn-secondary btn-sm btn-icon" onClick={() => setModal({ item })}>
+                      <Icon name="edit" size={13}/>
+                    </button>
+                    {canDelete && (
+                      <button className="btn btn-danger btn-sm btn-icon" onClick={() => handleDelete(item.id)}>
+                        <Icon name="trash" size={13}/>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      {filtered.length === 0 && <div className="empty"><div className="empty-icon">🍽</div>No menu items found</div>}
+      {modal !== null && (
+        <MenuItemModal cats={cats} item={modal.item} onSave={handleSave} onClose={() => setModal(null)}/>
+      )}
+    </div>
+  );
+}
+
+function MenuItemModal({ cats, item, onSave, onClose }) {
+  const [form, setForm] = useState({
+    name: (item && item.name) || '',
+    description: (item && item.description) || '',
+    price: (item && item.price) || '',
+    category_id: (item && item.category && item.category.id != null ? item.category.id.toString() : ''),
+    is_available: item ? String(item.is_available) : 'true',
+  });
+  const [loading, setLoading] = useState(false);
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  const handleSubmit = async e => {
+    e.preventDefault();
+    setLoading(true);
+    const data = {
+      name: form.name,
+      description: form.description || undefined,
+      price: parseFloat(form.price),
+      is_available: form.is_available === 'true',
+      category_id: form.category_id ? parseInt(form.category_id) : undefined,
+    };
+    await onSave(data);
+    setLoading(false);
+  };
+
+  return (
+    <Modal title={item ? 'Edit Menu Item' : 'Create Menu Item'} onClose={onClose}>
+      <form onSubmit={handleSubmit}>
+        <div className="form-group"><label className="label">Name *</label><input className="input" value={form.name} onChange={e => set('name', e.target.value)} required autoFocus/></div>
+        <div className="form-group"><label className="label">Description</label><input className="input" value={form.description} onChange={e => set('description', e.target.value)}/></div>
+        <div className="form-group"><label className="label">Price *</label><input className="input" type="number" step="0.01" min="0.01" value={form.price} onChange={e => set('price', e.target.value)} required/></div>
+        <div className="form-group"><label className="label">Category</label>
+          <select className="select-input" value={form.category_id} onChange={e => set('category_id', e.target.value)}>
+            <option value="">No category</option>
+            {cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+        <div className="form-group"><label className="label">Available</label>
+          <select className="select-input" value={form.is_available} onChange={e => set('is_available', e.target.value)}>
+            <option value="true">Yes</option><option value="false">No</option>
+          </select>
+        </div>
+        <div className="modal-footer">
+          <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
+          <button type="submit" className="btn btn-primary" disabled={loading}>{item ? 'Update' : 'Create'}</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+// ─── Orders Page ──────────────────────────────────────────────────────────────
+function OrdersPage() {
+  const toast = useToast();
+  const { user } = useAuth();
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all');
+
+  const load = async () => {
+    setLoading(true);
+    try { setOrders(await api.getOrders(filter === 'all' ? undefined : filter)); }
+    catch (e) { toast(e.message || 'Failed to load orders', 'error'); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { load(); }, [filter]);
+
+  const handleStatus = async (id, status) => {
+    try { await api.updateOrderStatus(id, status); toast('Status updated', 'success'); load(); }
+    catch (e) { toast(e.message, 'error'); }
+  };
+
+  const canManage = user && (user.role === 'admin' || user.role === 'staff');
+  const statusBadge = s => ({ pending: 'badge-secondary', confirmed: 'badge-default', preparing: 'badge-warning', served: 'badge-success', cancelled: 'badge-danger' }[s] || 'badge-secondary');
+
+  if (loading) return <div className="loading">Loading…</div>;
+
+  return (
+    <div>
+      <div className="page-header-row">
+        <div><div className="page-title">Orders</div><div className="page-subtitle">Manage customer orders</div></div>
+        <button className="btn btn-primary" onClick={() => navigate('/orders/new')}>
+          <Icon name="plus" size={14}/> New Order
+        </button>
+      </div>
+      <div className="filter-bar">
+        {['all', 'pending', 'confirmed', 'preparing', 'served', 'cancelled'].map(s => (
+          <button key={s} className={`filter-btn${filter === s ? ' active' : ''}`} onClick={() => setFilter(s)}>
+            {s.charAt(0).toUpperCase() + s.slice(1)}
+          </button>
+        ))}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {orders.map(o => (
+          <div key={o.id} className="card">
+            <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div>
+                <div className="card-title">Order #{o.id}</div>
+                <div className="card-desc">Table {o.table_id} · {fmtDateTime(o.created_at)}</div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span className={`badge ${statusBadge(o.status)}`}>{o.status.charAt(0).toUpperCase() + o.status.slice(1)}</span>
+                {canManage && (
+                  <select className="select-input" style={{ width: 140 }} value={o.status} onChange={e => handleStatus(o.id, e.target.value)}>
+                    {['pending', 'confirmed', 'preparing', 'served', 'cancelled'].map(s => (
+                      <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            </div>
+            <div className="card-body" style={{ display: 'flex', gap: 28 }}>
+              <div><div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 2 }}>Items</div><div style={{ fontWeight: 600 }}>{o.items.length}</div></div>
+              <div><div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 2 }}>Total</div><div style={{ fontWeight: 700, fontSize: 16 }}>{fmtCurrency(o.total)}</div></div>
+              {o.notes && <div><div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 2 }}>Notes</div><div style={{ fontSize: 13 }}>{o.notes}</div></div>}
+            </div>
+          </div>
+        ))}
+      </div>
+      {orders.length === 0 && <div className="empty"><div className="empty-icon">📋</div>No orders found</div>}
+    </div>
+  );
+}
+
+// ─── New Order Page ───────────────────────────────────────────────────────────
+function NewOrderPage() {
+  const toast = useToast();
+  const [menuItems, setMenuItems] = useState([]);
+  const [tables, setTables] = useState([]);
+  const [selectedTable, setSelectedTable] = useState('');
+  const [orderItems, setOrderItems] = useState([]);
+  const [notes, setNotes] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [dataLoading, setDataLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([api.getMenuItems(true), api.getTables()])
+      .then(([m, t]) => { setMenuItems(m); setTables(t.filter(x => x.status === 'available')); })
+      .catch(e => toast(e.message, 'error'))
+      .finally(() => setDataLoading(false));
+  }, []);
+
+  const addItem = item => {
+    setOrderItems(prev => {
+      const ex = prev.find(i => i.menu_item_id === item.id);
+      if (ex) return prev.map(i => i.menu_item_id === item.id ? { ...i, quantity: i.quantity + 1 } : i);
+      return [...prev, { menu_item_id: item.id, name: item.name, price: item.price, quantity: 1 }];
+    });
+  };
+  const updateQty = (id, delta) => setOrderItems(prev => prev.map(i => i.menu_item_id === id ? { ...i, quantity: Math.max(1, i.quantity + delta) } : i));
+  const removeItem = id => setOrderItems(prev => prev.filter(i => i.menu_item_id !== id));
+  const total = orderItems.reduce((s, i) => s + i.price * i.quantity, 0);
+
+  const handleSubmit = async () => {
+    if (!selectedTable) { toast('Please select a table', 'error'); return; }
+    if (orderItems.length === 0) { toast('Please add at least one item', 'error'); return; }
+    setLoading(true);
+    try {
+      await api.createOrder({ table_id: parseInt(selectedTable), items: orderItems.map(({ menu_item_id, quantity }) => ({ menu_item_id, quantity })), notes: notes || undefined });
+      toast('Order created!', 'success'); navigate('/orders');
+    } catch (e) { toast(e.message || 'Failed to create order', 'error'); }
+    finally { setLoading(false); }
+  };
+
+  if (dataLoading) return <div className="loading">Loading…</div>;
+
+  return (
+    <div>
+      <div className="page-header"><div className="page-title">New Order</div><div className="page-subtitle">Create a new order for a table</div></div>
+      <div className="grid-2" style={{ alignItems: 'start' }}>
+        <div className="card">
+          <div className="card-header"><div className="card-title">Menu Items</div></div>
+          <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 460, overflowY: 'auto' }}>
+            {menuItems.map(item => (
+              <div
+                key={item.id}
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '9px 12px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', cursor: 'pointer', transition: 'background .1s' }}
+                onClick={() => addItem(item)}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--surface2)'}
+                onMouseLeave={e => e.currentTarget.style.background = ''}
+              >
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: 13 }}>{item.name}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text3)' }}>{fmtCurrency(item.price)}</div>
+                </div>
+                <button className="btn btn-primary btn-sm btn-icon" onClick={e => { e.stopPropagation(); addItem(item); }}>
+                  <Icon name="plus" size={13}/>
+                </button>
+              </div>
+            ))}
+            {menuItems.length === 0 && <div style={{ color: 'var(--text3)', fontSize: 13, padding: '16px 0' }}>No available items</div>}
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-header"><div className="card-title">Order Details</div></div>
+          <div className="card-body">
+            <div className="form-group">
+              <label className="label">Table *</label>
+              <select className="select-input" value={selectedTable} onChange={e => setSelectedTable(e.target.value)}>
+                <option value="">Select a table</option>
+                {tables.map(t => <option key={t.id} value={t.id}>Table {t.number} (seats {t.capacity})</option>)}
+                {tables.length === 0 && <option disabled value="">No available tables right now</option>}
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="label">Order Items</label>
+              {orderItems.length === 0 ? (
+                <div style={{ fontSize: 13, color: 'var(--text3)', padding: '12px 0' }}>Click menu items to add them</div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {orderItems.map(item => (
+                    <div key={item.menu_item_id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }}>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: 13, fontWeight: 600 }}>{item.name}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text3)' }}>{fmtCurrency(item.price)} × {item.quantity} = {fmtCurrency(item.price * item.quantity)}</div>
+                      </div>
+                      <div className="qty-ctrl">
+                        <button className="qty-btn" onClick={() => updateQty(item.menu_item_id, -1)}>−</button>
+                        <span className="qty-num">{item.quantity}</span>
+                        <button className="qty-btn" onClick={() => updateQty(item.menu_item_id, 1)}>+</button>
+                        <button className="btn btn-danger btn-sm btn-icon" onClick={() => removeItem(item.menu_item_id)}><Icon name="x" size={12}/></button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="form-group">
+              <label className="label">Notes</label>
+              <input className="input" value={notes} onChange={e => setNotes(e.target.value)} placeholder="Special instructions…"/>
+            </div>
+            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 14 }}>
+                <span style={{ fontWeight: 600 }}>Total</span>
+                <span style={{ fontSize: 20, fontWeight: 700 }}>{fmtCurrency(total)}</span>
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => navigate('/orders')}>Cancel</button>
+                <button className="btn btn-primary" style={{ flex: 1 }} onClick={handleSubmit} disabled={loading || !selectedTable || orderItems.length === 0}>
+                  {loading ? 'Creating…' : 'Place Order'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Tables Page ──────────────────────────────────────────────────────────────
+function TablesPage() {
+  const toast = useToast();
+  const { user } = useAuth();
+  const [tables, setTables] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all');
+
+  const load = async () => {
+    setLoading(true);
+    try { setTables(await api.getTables(filter === 'all' ? undefined : filter)); }
+    catch (e) { toast(e.message, 'error'); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { load(); }, [filter]);
+
+  const handleStatus = async (id, status) => {
+    try { await api.updateTable(id, { status }); toast('Status updated', 'success'); load(); }
+    catch (e) { toast(e.message, 'error'); }
+  };
+
+  const canManage = user && (user.role === 'admin' || user.role === 'staff');
+
+  if (loading) return <div className="loading">Loading…</div>;
+
+  return (
+    <div>
+      <div className="page-header">
+        <div className="page-title">Tables</div>
+        <div className="page-subtitle">{canManage ? 'Manage table availability and status' : 'View current table availability'}</div>
+      </div>
+      <div className="filter-bar">
+        {['all', 'available', 'occupied', 'reserved'].map(s => (
+          <button key={s} className={`filter-btn${filter === s ? ' active' : ''}`} onClick={() => setFilter(s)}>
+            {s.charAt(0).toUpperCase() + s.slice(1)}
+          </button>
+        ))}
+      </div>
+      <div className="grid-4">
+        {tables.map(t => (
+          <div key={t.id} className={`table-card table-${t.status}`}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <strong style={{ fontSize: 15 }}>Table {t.number}</strong>
+              <span className={`badge ${t.status === 'available' ? 'badge-success' : t.status === 'occupied' ? 'badge-danger' : 'badge-warning'}`}>
+                {t.status.charAt(0).toUpperCase() + t.status.slice(1)}
+              </span>
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: canManage ? 10 : 0 }}>Capacity: {t.capacity} people</div>
+            {canManage && (
+              <select className="select-input" style={{ fontSize: 12, background: 'rgba(255,255,255,0.8)' }} value={t.status} onChange={e => handleStatus(t.id, e.target.value)}>
+                <option value="available">Available</option>
+                <option value="occupied">Occupied</option>
+                <option value="reserved">Reserved</option>
+              </select>
+            )}
+          </div>
+        ))}
+      </div>
+      {tables.length === 0 && <div className="empty"><div className="empty-icon">🪑</div>No tables found</div>}
+    </div>
+  );
+}
+
+// ─── Reservations Page ────────────────────────────────────────────────────────
+function ReservationsPage() {
+  const toast = useToast();
+  const [reservations, setReservations] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = async () => {
+    try { setReservations(await api.getReservations()); }
+    catch (e) { toast(e.message, 'error'); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { load(); }, []);
+
+  const handleStatus = async (id, status) => {
+    try { await api.updateReservationStatus(id, status); toast('Updated', 'success'); load(); }
+    catch (e) { toast(e.message, 'error'); }
+  };
+
+  if (loading) return <div className="loading">Loading…</div>;
+
+  return (
+    <div>
+      <div className="page-header"><div className="page-title">Reservations</div><div className="page-subtitle">Manage table reservations</div></div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {reservations.map(r => (
+          <div key={r.id} className="card">
+            <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <div>
+                <div className="card-title">📅 {r.customer_name}</div>
+                <div className="card-desc">Table {r.table_id} · {fmtDateTime(r.reserved_at)}</div>
+              </div>
+              <span className={`badge ${r.status === 'confirmed' ? 'badge-success' : r.status === 'cancelled' ? 'badge-danger' : 'badge-secondary'}`}>{r.status}</span>
+            </div>
+            <div className="card-body">
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
+                <div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Party Size</div><div style={{ fontWeight: 600 }}>{r.party_size} people</div></div>
+                {r.customer_email && <div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Email</div><div style={{ fontWeight: 500, fontSize: 13 }}>{r.customer_email}</div></div>}
+                {r.customer_phone && <div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Phone</div><div style={{ fontWeight: 600 }}>{r.customer_phone}</div></div>}
+                {r.notes && <div style={{ gridColumn: 'span 2' }}><div style={{ fontSize: 11, color: 'var(--text3)' }}>Notes</div><div style={{ fontSize: 13 }}>{r.notes}</div></div>}
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                {r.status !== 'confirmed' && (
+                  <button className="btn btn-success-outline btn-sm" onClick={() => handleStatus(r.id, 'confirmed')}>
+                    <Icon name="check" size={13}/> Confirm
+                  </button>
+                )}
+                {r.status !== 'cancelled' && (
+                  <button className="btn btn-danger btn-sm" onClick={() => handleStatus(r.id, 'cancelled')}>
+                    <Icon name="x" size={13}/> Cancel
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      {reservations.length === 0 && <div className="empty"><div className="empty-icon">📅</div>No reservations found</div>}
+    </div>
+  );
+}
+
+// ─── Inventory Page ───────────────────────────────────────────────────────────
+function InventoryPage() {
+  const toast = useToast();
+  const { user } = useAuth();
+  const [inventory, setInventory] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [editingId, setEditingId] = useState(null);
+  const [editQty, setEditQty] = useState('');
+
+  const load = async () => {
+    try { setInventory(await api.getInventory()); }
+    catch (e) { toast(e.message, 'error'); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { load(); }, []);
+
+  const handleUpdate = async id => {
+    const qty = parseFloat(editQty);
+    if (isNaN(qty) || qty < 0) { toast('Invalid quantity', 'error'); return; }
+    try { await api.updateInventoryItem(id, { quantity: qty }); toast('Updated', 'success'); setEditingId(null); load(); }
+    catch (e) { toast(e.message, 'error'); }
+  };
+
+  const canManage = user && (user.role === 'admin' || user.role === 'staff');
+
+  if (loading) return <div className="loading">Loading…</div>;
+
+  return (
+    <div>
+      <div className="page-header">
+        <div className="page-title">Inventory</div>
+        <div className="page-subtitle">{canManage ? 'Manage stock levels and supplies' : 'View current stock levels'}</div>
+      </div>
+      <div className="grid-3">
+        {inventory.map(item => {
+          const low = item.quantity <= 10;
+          return (
+            <div key={item.id} className="card" style={low ? { borderColor: 'var(--red)' } : {}}>
+              <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div className="card-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {low && <Icon name="alert" size={14} color="var(--red)"/>} {item.name}
+                </div>
+                {low && <span className="badge badge-danger">Low Stock</span>}
+              </div>
+              <div className="card-body">
+                {canManage && editingId === item.id ? (
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <input className="input" type="number" step="0.1" min="0" value={editQty} onChange={e => setEditQty(e.target.value)} autoFocus
+                      onKeyDown={e => { if (e.key === 'Enter') handleUpdate(item.id); if (e.key === 'Escape') setEditingId(null); }}/>
+                    <button className="btn btn-primary btn-sm" onClick={() => handleUpdate(item.id)}>Save</button>
+                    <button className="btn btn-secondary btn-sm" onClick={() => setEditingId(null)}>✕</button>
+                  </div>
+                ) : (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: canManage ? 12 : 0 }}>
+                      <span style={{ color: 'var(--text2)' }}>Quantity</span>
+                      <span style={{ fontSize: 20, fontWeight: 700 }}>{item.quantity} <span style={{ fontSize: 13, fontWeight: 400 }}>{item.unit}</span></span>
+                    </div>
+                    {canManage && (
+                      <button className="btn btn-secondary" style={{ width: '100%' }} onClick={() => { setEditingId(item.id); setEditQty(item.quantity.toString()); }}>
+                        Update Quantity
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {inventory.length === 0 && <div className="empty"><div className="empty-icon">📦</div>No inventory items found</div>}
+    </div>
+  );
+}
+
+// ─── Profile Page ─────────────────────────────────────────────────────────────
+function ProfilePage() {
+  const { user } = useAuth();
+  const toast = useToast();
+  const [form, setForm] = useState({ current: '', newPw: '', confirm: '' });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async e => {
+    e.preventDefault();
+    if (form.newPw !== form.confirm) { toast('Passwords do not match', 'error'); return; }
+    if (form.newPw.length < 8) { toast('Password must be at least 8 characters', 'error'); return; }
+    setLoading(true);
+    try {
+      await api.changePassword(form.current, form.newPw);
+      toast('Password changed successfully!', 'success');
+      setForm({ current: '', newPw: '', confirm: '' });
+    } catch (e) { toast(e.message || 'Failed to change password', 'error'); }
+    finally { setLoading(false); }
+  };
+
+  if (!user) return <div className="loading">Loading…</div>;
+
+  return (
+    <div style={{ maxWidth: 640 }}>
+      <div className="page-header"><div className="page-title">Profile</div><div className="page-subtitle">Manage your account settings</div></div>
+      <div className="card" style={{ marginBottom: 20 }}>
+        <div className="card-header"><div className="card-title">Account Information</div></div>
+        <div className="card-body">
+          <div className="grid-2" style={{ gap: 16 }}>
+            {[['Username', user.username], ['Email', user.email], ['Role', user.role], ['Member Since', fmtDate(user.created_at)], ['Status', user.is_active ? 'Active' : 'Inactive'], ['Email Verified', user.is_verified ? 'Yes ✓' : 'No ✗']].map(([l, v]) => (
+              <div key={l}><div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 2, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{l}</div><div style={{ fontWeight: 600 }}>{v}</div></div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="card">
+        <div className="card-header"><div className="card-title">Change Password</div></div>
+        <div className="card-body">
+          <form onSubmit={handleSubmit}>
+            <div className="form-group"><label className="label">Current Password</label><input className="input" type="password" value={form.current} onChange={e => setForm(f => ({ ...f, current: e.target.value }))} required disabled={loading} autoComplete="current-password"/></div>
+            <div className="form-group"><label className="label">New Password</label><input className="input" type="password" value={form.newPw} onChange={e => setForm(f => ({ ...f, newPw: e.target.value }))} required minLength={8} disabled={loading} autoComplete="new-password"/></div>
+            <div className="form-group"><label className="label">Confirm New Password</label><input className="input" type="password" value={form.confirm} onChange={e => setForm(f => ({ ...f, confirm: e.target.value }))} required minLength={8} disabled={loading} autoComplete="new-password"/></div>
+            <button type="submit" className="btn btn-primary" disabled={loading}>{loading ? 'Changing…' : 'Change Password'}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Admin Users ──────────────────────────────────────────────────────────────
+function AdminUsersPage() {
+  const toast = useToast();
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = async () => {
+    try { setUsers(await api.getUsers()); }
+    catch (e) { toast(e.message, 'error'); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { load(); }, []);
+
+  const toggleActive = async (id, isActive) => {
+    try {
+      if (isActive) await api.deactivateUser(id); else await api.activateUser(id);
+      toast(isActive ? 'User deactivated' : 'User activated', 'success');
+      load();
+    } catch (e) { toast(e.message, 'error'); }
+  };
+
+  if (loading) return <div className="loading">Loading…</div>;
+
+  return (
+    <div>
+      <div className="page-header"><div className="page-title">User Management</div><div className="page-subtitle">Manage system users and permissions</div></div>
+      <div className="card">
+        <table className="tbl">
+          <thead><tr>
+            <th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Verified</th><th>Joined</th><th>Actions</th>
+          </tr></thead>
+          <tbody>
+            {users.map(u => (
+              <tr key={u.id}>
+                <td style={{ fontWeight: 600 }}>{u.username}</td>
+                <td style={{ color: 'var(--text2)' }}>{u.email}</td>
+                <td><span className={`badge ${u.role === 'admin' ? 'badge-default' : 'badge-secondary'}`}>{u.role}</span></td>
+                <td><span className={`badge ${u.is_active ? 'badge-success' : 'badge-danger'}`}>{u.is_active ? 'Active' : 'Inactive'}</span></td>
+                <td style={{ color: u.is_verified ? 'var(--green)' : 'var(--text3)', fontWeight: 600 }}>{u.is_verified ? '✓' : '✗'}</td>
+                <td style={{ color: 'var(--text2)' }}>{fmtDate(u.created_at)}</td>
+                <td>
+                  <button className={`btn btn-sm ${u.is_active ? 'btn-danger' : 'btn-success-outline'}`} onClick={() => toggleActive(u.id, u.is_active)}>
+                    {u.is_active ? 'Deactivate' : 'Activate'}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {users.length === 0 && <div className="empty" style={{ padding: 32 }}>No users found</div>}
+      </div>
+    </div>
+  );
+}
+
+// ─── Admin Reports ────────────────────────────────────────────────────────────
+function AdminReportsPage() {
+  const toast = useToast();
+  const [dailySales, setDailySales] = useState(null);
+  const [topItems, setTopItems] = useState([]);
+  const [stockAlerts, setStockAlerts] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([api.getDailySales(), api.getTopItems(5), api.getStockAlerts()])
+      .then(([s, i, a]) => { setDailySales(s); setTopItems(i); setStockAlerts(a); })
+      .catch(e => toast(e.message, 'error'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <div className="loading">Loading…</div>;
+
+  return (
+    <div>
+      <div className="page-header"><div className="page-title">Reports & Analytics</div><div className="page-subtitle">Business insights and performance metrics</div></div>
+      <div className="stats-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+        {[
+          { label: "Today's Orders", value: dailySales ? dailySales.total_orders : 0, sub: 'Total orders today', icon: 'orders' },
+          { label: "Today's Revenue", value: fmtCurrency(dailySales ? dailySales.total_revenue : 0), sub: 'Total revenue today', icon: 'dollar' },
+          { label: 'Avg Order Value', value: fmtCurrency(dailySales ? dailySales.average_order_value : 0), sub: 'Average per order', icon: 'trending' },
+        ].map(s => (
+          <div key={s.label} className="stat-card">
+            <div className="stat-label">{s.label} <Icon name={s.icon} size={14}/></div>
+            <div className="stat-value">{s.value}</div>
+            <div className="stat-sub">{s.sub}</div>
+          </div>
+        ))}
+      </div>
+      <div className="grid-2">
+        <div className="card">
+          <div className="card-header"><div className="card-title">Top Selling Items</div><div className="card-desc">Best performing menu items</div></div>
+          <div className="card-body">
+            {topItems.map((item, i) => (
+              <div key={item.id} className="item-row">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 12, flexShrink: 0 }}>{i + 1}</div>
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: 13 }}>{item.name}</div>
+                    <div style={{ fontSize: 12, color: 'var(--text3)' }}>{item.total_sold} sold</div>
+                  </div>
+                </div>
+                <span style={{ fontWeight: 700 }}>{fmtCurrency(item.total_revenue)}</span>
+              </div>
+            ))}
+            {topItems.length === 0 && <div style={{ textAlign: 'center', color: 'var(--text3)', padding: 20 }}>No data available</div>}
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-header"><div className="card-title">📦 Stock Alerts</div><div className="card-desc">Items running low on stock</div></div>
+          <div className="card-body">
+            <div style={{ display: 'flex', justifyContent: 'space-between', background: 'var(--surface2)', borderRadius: 'var(--radius-sm)', padding: '10px 14px', marginBottom: 8 }}>
+              <span style={{ color: 'var(--text2)' }}>Threshold</span><strong>{stockAlerts ? stockAlerts.threshold : 10} units</strong>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', background: 'var(--red-bg)', borderRadius: 'var(--radius-sm)', padding: '10px 14px', marginBottom: 12 }}>
+              <span style={{ color: 'var(--text2)' }}>Low Stock Items</span><strong style={{ color: 'var(--red)' }}>{stockAlerts ? stockAlerts.low_stock_count : 0}</strong>
+            </div>
+            {stockAlerts && stockAlerts.items && stockAlerts.items.map(item => (
+              <div key={item.id} className="item-row">
+                <span style={{ fontWeight: 600 }}>{item.name}</span>
+                <span style={{ color: 'var(--red)', fontWeight: 600 }}>{item.quantity} {item.unit}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Router ───────────────────────────────────────────────────────────────────
+const PUBLIC_ROUTES = ['/login', '/register', '/forgot-password', '/verify-email', '/oauth-callback'];
+
+function Router() {
+  const { user, loading } = useAuth();
+  const route = useRoute();
+
+  if (loading) return <div className="loading" style={{ minHeight: '100vh' }}>Loading…</div>;
+
+  // Public routes — always accessible
+  if (PUBLIC_ROUTES.includes(route)) {
+    if (route === '/register') return <RegisterPage/>;
+    if (route === '/forgot-password') return <ForgotPasswordPage/>;
+    if (route === '/verify-email') return <VerifyEmailPage/>;
+    if (route === '/oauth-callback') return <OAuthCallbackPage/>;
+    return <LoginPage/>;
+  }
+
+  // Not logged in — redirect to login
+  if (!user) {
+    // Use useEffect-style redirect to avoid side-effect in render
+    setTimeout(() => navigate('/login'), 0);
+    return <div className="loading" style={{ minHeight: '100vh' }}>Redirecting…</div>;
+  }
+
+  // Protected pages
+  const pages = {
+    '/': () => { setTimeout(() => navigate('/dashboard'), 0); return null; },
+    '/dashboard': () => <DashboardPage/>,
+    '/menu': () => <MenuPage/>,
+    '/orders': () => <OrdersPage/>,
+    '/orders/new': () => <NewOrderPage/>,
+    '/tables': () => <TablesPage/>,
+    '/reservations': () => <ReservationsPage/>,
+    '/inventory': () => <InventoryPage/>,
+    '/profile': () => <ProfilePage/>,
+    '/admin/users': () => user.role === 'admin' ? <AdminUsersPage/> : <DashboardPage/>,
+    '/admin/reports': () => user.role === 'admin' ? <AdminReportsPage/> : <DashboardPage/>,
+  };
+
+  const renderPage = pages[route] || (() => <DashboardPage/>);
+  const page = renderPage();
+  if (page === null) return null;
+  return <Layout page={page}/>;
+}
+
+// ─── App ──────────────────────────────────────────────────────────────────────
+function App() {
+  return (
+    <ToastProvider>
+      <AuthProvider>
+        <Router/>
+      </AuthProvider>
+    </ToastProvider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
