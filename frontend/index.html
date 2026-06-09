@@ -8,187 +8,1003 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=DM+Mono:wght@400;500&display=swap" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" />
 <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap');
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
 :root {
-  --bg: #f8f7f4;
-  --surface: #ffffff;
-  --surface2: #f2f1ee;
-  --border: #e4e2dd;
-  --text: #1a1917;
-  --text2: #6b6860;
-  --text3: #a09e99;
-  --accent: #c8622a;
-  --accent-light: #fdf0e8;
-  --accent-hover: #b0541f;
-  --green: #2d7a4f;
-  --green-bg: #edf7f2;
-  --red: #c0392b;
-  --red-bg: #fdecea;
-  --yellow: #b07d2a;
-  --yellow-bg: #fdf5e6;
-  --blue: #2563b0;
-  --blue-bg: #eff4fd;
-  --radius: 10px;
-  --radius-sm: 6px;
-  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
-  --shadow-md: 0 4px 16px rgba(0,0,0,0.11);
+  /* Core palette — warm charcoal base, ember orange accent, luxury gold, deep emerald */
+  --bg: #0f0e0c;
+  --bg2: #161513;
+  --surface: #1c1a17;
+  --surface2: #242220;
+  --surface3: #2c2a26;
+  --glass: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,255,255,0.08);
+  --border: rgba(255,255,255,0.09);
+  --border-strong: rgba(255,255,255,0.15);
+
+  --text: #f5f2ed;
+  --text2: #a8a49e;
+  --text3: #6b6762;
+
+  /* Accent: ember orange */
+  --accent: #e8733a;
+  --accent2: #f0934a;
+  --accent-dim: rgba(232,115,58,0.12);
+  --accent-hover: #d4622c;
+  --accent-glow: 0 0 24px rgba(232,115,58,0.35);
+
+  /* Gold */
+  --gold: #c9a84c;
+  --gold-dim: rgba(201,168,76,0.12);
+
+  /* Emerald */
+  --green: #3d9e6a;
+  --green-bg: rgba(61,158,106,0.12);
+  --green-border: rgba(61,158,106,0.28);
+
+  /* Status */
+  --red: #e05252;
+  --red-bg: rgba(224,82,82,0.12);
+  --red-border: rgba(224,82,82,0.28);
+  --yellow: #c9a84c;
+  --yellow-bg: rgba(201,168,76,0.12);
+  --yellow-border: rgba(201,168,76,0.28);
+  --blue: #5b8fe8;
+  --blue-bg: rgba(91,143,232,0.12);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  --shadow: 0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.5), 0 1px 4px rgba(0,0,0,0.3);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.4);
+
+  --sidebar-w: 228px;
 }
+
 html, body, #root { height: 100%; }
-body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
 
-::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
 
-/* ── Layout ── */
+/* ══════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════ */
 .app { display: flex; height: 100vh; overflow: hidden; }
-.sidebar { width: 240px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
-.sidebar-header { padding: 20px 20px 16px; border-bottom: 1px solid var(--border); }
-.sidebar-logo { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); }
-.sidebar-user { font-size: 12px; color: var(--text3); margin-top: 3px; }
-.sidebar-nav { flex: 1; padding: 10px; overflow-y: auto; }
-.nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text2); font-size: 13.5px; font-weight: 500; transition: background 0.12s, color 0.12s; position: relative; border: none; background: none; width: 100%; text-align: left; font-family: inherit; }
-.nav-item:hover { background: var(--surface2); color: var(--text); }
-.nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
-.nav-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
-.sidebar-footer { padding: 12px 10px; border-top: 1px solid var(--border); }
-.main { flex: 1; overflow-y: auto; }
-.main-inner { max-width: 1100px; margin: 0 auto; padding: 32px 36px; }
 
-/* ── Cards ── */
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
-.card-header { padding: 16px 20px 12px; border-bottom: 1px solid var(--border); }
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.sidebar::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.5;
+}
+
+.sidebar-header {
+  padding: 22px 18px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sidebar-logo-icon {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--accent), var(--gold));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  box-shadow: var(--accent-glow);
+}
+.sidebar-user {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sidebar-user-dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--green);
+  flex-shrink: 0;
+}
+
+.sidebar-nav { flex: 1; padding: 10px 10px; overflow-y: auto; }
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 14px 10px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+  position: relative;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+}
+.nav-item:hover {
+  background: var(--glass);
+  color: var(--text);
+  transform: translateX(2px);
+}
+.nav-item.active {
+  background: var(--accent-dim);
+  color: var(--accent2);
+  font-weight: 600;
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 20%; bottom: 20%;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+  box-shadow: 0 0 8px var(--accent);
+}
+.nav-badge {
+  margin-left: auto;
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 10px;
+  box-shadow: 0 0 8px rgba(224,82,82,0.5);
+  animation: pulse-badge 2s infinite;
+}
+@keyframes pulse-badge {
+  0%, 100% { box-shadow: 0 0 8px rgba(224,82,82,0.5); }
+  50% { box-shadow: 0 0 14px rgba(224,82,82,0.8); }
+}
+
+.sidebar-footer {
+  padding: 10px 10px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.main { flex: 1; overflow-y: auto; background: var(--bg); }
+.main-inner { max-width: 1120px; margin: 0 auto; padding: 32px 36px; }
+
+/* ══════════════════════════════════════════
+   CARDS
+══════════════════════════════════════════ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.card:hover { border-color: var(--border-strong); }
+
+.card-header {
+  padding: 16px 20px 13px;
+  border-bottom: 1px solid var(--border);
+}
 .card-title { font-size: 14px; font-weight: 600; color: var(--text); }
 .card-desc { font-size: 12px; color: var(--text3); margin-top: 2px; }
 .card-body { padding: 16px 20px; }
 
-/* ── Page headers ── */
-.page-header { margin-bottom: 24px; }
-.page-title { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+/* Glass card variant */
+.card-glass {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+}
+
+/* ══════════════════════════════════════════
+   PAGE HEADERS
+══════════════════════════════════════════ */
+.page-header { margin-bottom: 28px; }
+.page-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+}
 .page-subtitle { color: var(--text3); font-size: 13px; margin-top: 3px; }
-.page-header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+.page-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
 
-/* ── Buttons ── */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: background 0.12s, opacity 0.12s, box-shadow 0.12s; font-family: inherit; line-height: 1; white-space: nowrap; }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
-.btn-secondary:hover:not(:disabled) { background: var(--border); }
-.btn-ghost { background: transparent; color: var(--text2); border: 1px solid transparent; }
-.btn-ghost:hover:not(:disabled) { background: var(--surface2); }
-.btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid #f5c6c2; }
-.btn-danger:hover:not(:disabled) { background: #fad5d2; }
-.btn-success-outline { background: var(--green-bg); color: var(--green); border: 1px solid #b7e2cb; }
-.btn-success-outline:hover:not(:disabled) { background: #d4eedd; }
+/* ══════════════════════════════════════════
+   BUTTONS
+══════════════════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.1s, opacity 0.15s;
+  font-family: inherit;
+  line-height: 1;
+  white-space: nowrap;
+  position: relative;
+  overflow: hidden;
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0);
+  transition: background 0.15s;
+  pointer-events: none;
+}
+.btn:hover::after { background: rgba(255,255,255,0.06); }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:disabled::after { display: none; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  box-shadow: 0 2px 12px rgba(232,115,58,0.35);
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+  box-shadow: 0 4px 20px rgba(232,115,58,0.5);
+}
+
+.btn-secondary {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface3);
+  border-color: var(--border-strong);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid transparent;
+}
+.btn-ghost:hover:not(:disabled) { background: var(--glass); color: var(--text); }
+
+.btn-danger {
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid var(--red-border);
+}
+.btn-danger:hover:not(:disabled) { background: rgba(224,82,82,0.2); }
+
+.btn-success-outline {
+  background: var(--green-bg);
+  color: var(--green);
+  border: 1px solid var(--green-border);
+}
+.btn-success-outline:hover:not(:disabled) { background: rgba(61,158,106,0.2); }
+
 .btn-sm { padding: 5px 10px; font-size: 12px; }
-.btn-icon { padding: 6px; }
-/* OAuth buttons */
-.btn-oauth { background: var(--surface); color: var(--text); border: 1px solid var(--border); width: 100%; justify-content: center; gap: 10px; padding: 9px 16px; font-size: 13.5px; font-weight: 500; }
-.btn-oauth:hover { background: var(--surface2); box-shadow: var(--shadow); }
+.btn-icon { padding: 7px; }
 
-/* ── Inputs ── */
-.input, .select-input, .textarea { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; font-size: 13px; color: var(--text); background: var(--surface); transition: border 0.12s, box-shadow 0.12s; outline: none; }
-.input:focus, .select-input:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,98,42,0.12); }
-.input:disabled { background: var(--surface2); opacity: 0.7; cursor: not-allowed; }
-.label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 5px; }
-.form-group { margin-bottom: 14px; }
-.select-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6860' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 32px; cursor: pointer; }
+.btn-oauth {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  width: 100%;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.btn-oauth:hover {
+  background: var(--surface3);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow);
+}
 
-/* ── Badges ── */
-.badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.01em; }
-.badge-default { background: var(--blue-bg); color: var(--blue); }
-.badge-success { background: var(--green-bg); color: var(--green); }
-.badge-warning { background: var(--yellow-bg); color: var(--yellow); }
-.badge-danger { background: var(--red-bg); color: var(--red); }
-.badge-secondary { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+/* ══════════════════════════════════════════
+   INPUTS
+══════════════════════════════════════════ */
+.input, .select-input, .textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface2);
+  transition: border 0.15s, box-shadow 0.15s;
+  outline: none;
+}
+.input::placeholder, .textarea::placeholder { color: var(--text3); }
+.input:focus, .select-input:focus, .textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(232,115,58,0.15);
+  background: var(--surface3);
+}
+.input:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* ── Data table ── */
+.label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text2);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.form-group { margin-bottom: 16px; }
+.select-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a8a49e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+  cursor: pointer;
+}
+
+/* ══════════════════════════════════════════
+   BADGES
+══════════════════════════════════════════ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+.badge-default { background: var(--blue-bg); color: var(--blue); border-color: rgba(91,143,232,0.25); }
+.badge-success { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+.badge-warning { background: var(--yellow-bg); color: var(--yellow); border-color: var(--yellow-border); }
+.badge-danger { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+.badge-secondary { background: var(--surface3); color: var(--text2); border-color: var(--border); }
+
+/* ══════════════════════════════════════════
+   DATA TABLE
+══════════════════════════════════════════ */
 .tbl { width: 100%; border-collapse: collapse; }
-.tbl th { padding: 9px 14px; text-align: left; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
-.tbl td { padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text); }
+.tbl th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  border-bottom: 1px solid var(--border);
+}
+.tbl td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text);
+  transition: background 0.1s;
+}
 .tbl tr:last-child td { border-bottom: none; }
-.tbl tr:hover td { background: var(--surface2); }
+.tbl tbody tr:hover td { background: var(--glass); }
 
-/* ── Auth pages ── */
-.auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); padding: 20px; }
-.auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-md); padding: 36px; width: 100%; max-width: 420px; }
-.auth-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.3px; }
-.auth-subtitle { font-size: 13px; color: var(--text3); margin-bottom: 24px; }
-.auth-footer { margin-top: 20px; font-size: 13px; color: var(--text3); text-align: center; }
-.auth-link { color: var(--accent); text-decoration: none; font-weight: 600; cursor: pointer; }
-.auth-link:hover { text-decoration: underline; }
-.divider { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: var(--text3); font-size: 12px; }
+/* ══════════════════════════════════════════
+   AUTH PAGES
+══════════════════════════════════════════ */
+.auth-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.auth-wrap::before {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(232,115,58,0.12) 0%, transparent 70%);
+  top: -100px; left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.auth-wrap::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+  bottom: -100px; right: 10%;
+  pointer-events: none;
+}
+
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: 40px;
+  width: 100%;
+  max-width: 420px;
+  position: relative;
+  z-index: 1;
+  animation: authCardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes authCardIn {
+  from { transform: translateY(20px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.auth-logo-mark {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--accent), var(--gold));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 16px rgba(232,115,58,0.4);
+}
+
+.auth-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.3px; color: var(--text); }
+.auth-subtitle { font-size: 13px; color: var(--text3); margin-bottom: 28px; }
+.auth-footer { margin-top: 22px; font-size: 13px; color: var(--text3); text-align: center; }
+.auth-link { color: var(--accent2); text-decoration: none; font-weight: 600; cursor: pointer; }
+.auth-link:hover { color: var(--accent); text-decoration: underline; }
+
+.divider { display: flex; align-items: center; gap: 10px; margin: 20px 0; color: var(--text3); font-size: 12px; }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-.error-box { background: var(--red-bg); border: 1px solid #f5c6c2; color: var(--red); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; margin-bottom: 14px; }
-.success-box { background: var(--green-bg); border: 1px solid #b7e2cb; color: var(--green); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; margin-bottom: 14px; }
+
+.error-box {
+  background: var(--red-bg);
+  border: 1px solid var(--red-border);
+  color: var(--red);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-bottom: 16px;
+  animation: shakeIn 0.3s ease;
+}
+@keyframes shakeIn {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+.success-box {
+  background: var(--green-bg);
+  border: 1px solid var(--green-border);
+  color: var(--green);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
 .oauth-stack { display: flex; flex-direction: column; gap: 8px; }
 
-/* ── Stats ── */
-.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
-.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
-.stat-label { font-size: 11px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-.stat-value { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+/* ══════════════════════════════════════════
+   STATS / KPI CARDS
+══════════════════════════════════════════ */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 20px 18px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  animation: statCardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.stat-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+@keyframes statCardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.stat-card:nth-child(1) { animation-delay: 0ms; }
+.stat-card:nth-child(2) { animation-delay: 60ms; }
+.stat-card:nth-child(3) { animation-delay: 120ms; }
+.stat-card:nth-child(4) { animation-delay: 180ms; }
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px; height: 80px;
+  background: radial-gradient(circle at 100% 0%, var(--accent-dim), transparent 70%);
+  pointer-events: none;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text3);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.stat-icon {
+  width: 28px; height: 28px;
+  background: var(--accent-dim);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent2);
+}
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
 .stat-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
 
-/* ── Grids ── */
+/* ══════════════════════════════════════════
+   GRIDS
+══════════════════════════════════════════ */
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 
-/* ── Item rows ── */
-.item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+/* ══════════════════════════════════════════
+   ITEM ROWS
+══════════════════════════════════════════ */
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
 .item-row:last-child { border-bottom: none; }
+.item-row:hover { }
 
-/* ── Toasts ── */
-.toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
-.toast { padding: 11px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; box-shadow: var(--shadow-md); animation: toastIn 0.2s ease; max-width: 320px; display: flex; align-items: center; gap: 8px; }
-.toast-default { background: var(--text); color: #fff; }
-.toast-success { background: var(--green); color: #fff; }
-.toast-error { background: var(--red); color: #fff; }
-@keyframes toastIn { from { transform: translateX(16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+/* ══════════════════════════════════════════
+   TOASTS
+══════════════════════════════════════════ */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  animation: toastSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  max-width: 340px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid transparent;
+  backdrop-filter: blur(8px);
+}
+.toast-default {
+  background: var(--surface3);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.toast-success {
+  background: rgba(61,158,106,0.15);
+  color: #5dd49c;
+  border-color: var(--green-border);
+}
+.toast-error {
+  background: rgba(224,82,82,0.15);
+  color: #f88;
+  border-color: var(--red-border);
+}
+@keyframes toastSlide {
+  from { transform: translateX(calc(100% + 20px)); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
 
-/* ── Modal ── */
-.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.38); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
-.modal { background: var(--surface); border-radius: 14px; box-shadow: 0 8px 40px rgba(0,0,0,0.18); padding: 28px; width: 100%; max-width: 480px; animation: modalIn 0.15s ease; max-height: 90vh; overflow-y: auto; }
-@keyframes modalIn { from { transform: scale(0.97) translateY(4px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
-.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 18px; letter-spacing: -0.2px; }
-.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+/* ══════════════════════════════════════════
+   MODALS
+══════════════════════════════════════════ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: backdropIn 0.2s ease;
+}
+@keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
 
-/* ── Empty & Loading ── */
-.empty { text-align: center; padding: 52px 20px; color: var(--text3); }
-.empty-icon { font-size: 36px; margin-bottom: 10px; }
-.loading { display: flex; align-items: center; justify-content: center; padding: 60px; color: var(--text3); font-size: 13px; gap: 8px; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: 28px;
+  width: 100%;
+  max-width: 490px;
+  animation: modalSpring 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+@keyframes modalSpring {
+  from { transform: scale(0.94) translateY(12px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 20px; letter-spacing: -0.2px; color: var(--text); }
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
 
-/* ── Icons ── */
+/* ══════════════════════════════════════════
+   EMPTY & LOADING
+══════════════════════════════════════════ */
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text3);
+}
+.empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.5; }
+.empty-title { font-size: 15px; font-weight: 600; color: var(--text2); margin-bottom: 4px; }
+.empty-sub { font-size: 13px; }
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+  color: var(--text3);
+  font-size: 13px;
+  gap: 10px;
+}
+.loading::before {
+  content: '';
+  width: 18px; height: 18px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ══════════════════════════════════════════
+   ICONS
+══════════════════════════════════════════ */
 svg.icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 
-/* ── Filter bar ── */
-.filter-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
-.filter-btn { padding: 5px 14px; border-radius: 20px; font-size: 12.5px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text2); transition: all 0.12s; font-family: inherit; }
-.filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-.filter-btn:hover:not(.active) { border-color: var(--text3); color: var(--text); }
+/* ══════════════════════════════════════════
+   FILTER BAR
+══════════════════════════════════════════ */
+.filter-bar { display: flex; gap: 6px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+.filter-btn {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text3);
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.filter-btn.active {
+  background: var(--accent-dim);
+  color: var(--accent2);
+  border-color: rgba(232,115,58,0.4);
+}
+.filter-btn:hover:not(.active) {
+  border-color: var(--border-strong);
+  color: var(--text);
+  background: var(--surface3);
+}
 
-/* ── Qty controls ── */
+/* ══════════════════════════════════════════
+   QTY CONTROLS
+══════════════════════════════════════════ */
 .qty-ctrl { display: flex; align-items: center; gap: 6px; }
-.qty-btn { width: 28px; height: 28px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text2); transition: background 0.1s; font-size: 16px; font-family: inherit; }
-.qty-btn:hover { background: var(--surface2); }
+.qty-btn {
+  width: 28px; height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text2);
+  transition: background 0.1s, border-color 0.1s;
+  font-size: 16px;
+  font-family: inherit;
+}
+.qty-btn:hover { background: var(--surface3); border-color: var(--border-strong); color: var(--text); }
 .qty-num { width: 32px; text-align: center; font-weight: 700; font-size: 14px; }
 
-/* ── Table status cards ── */
-.table-card { border-radius: var(--radius); padding: 16px; transition: box-shadow 0.15s; }
-.table-card:hover { box-shadow: var(--shadow-md); }
-.table-available { background: var(--green-bg); border: 1px solid #b7e2cb; }
-.table-occupied { background: var(--red-bg); border: 1px solid #f5c6c2; }
-.table-reserved { background: var(--yellow-bg); border: 1px solid #e8d5a3; }
+/* ══════════════════════════════════════════
+   TABLE STATUS CARDS
+══════════════════════════════════════════ */
+.table-card {
+  border-radius: var(--radius);
+  padding: 18px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid transparent;
+}
+.table-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.table-available { background: var(--green-bg); border-color: var(--green-border); }
+.table-occupied { background: var(--red-bg); border-color: var(--red-border); }
+.table-reserved { background: var(--yellow-bg); border-color: var(--yellow-border); }
 
+/* ══════════════════════════════════════════
+   DASHBOARD HERO / AMBIENT
+══════════════════════════════════════════ */
+.dash-hero {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.dash-hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(232,115,58,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.dash-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: 30%;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.dash-hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.dash-hero-sub { font-size: 13px; color: var(--text3); }
+.dash-hero-time {
+  font-size: 12px;
+  color: var(--accent2);
+  font-weight: 600;
+  margin-top: 2px;
+  font-family: 'DM Mono', monospace;
+}
+
+/* ══════════════════════════════════════════
+   ORDER CARDS
+══════════════════════════════════════════ */
+.order-card {
+  animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ══════════════════════════════════════════
+   SPARKLINE (decorative)
+══════════════════════════════════════════ */
+.sparkline { display: flex; align-items: flex-end; gap: 2px; height: 24px; }
+.sparkline-bar {
+  width: 4px;
+  background: var(--accent);
+  border-radius: 2px;
+  opacity: 0.5;
+  transition: opacity 0.1s;
+}
+.sparkline-bar.peak { opacity: 1; background: var(--accent2); }
+
+/* ══════════════════════════════════════════
+   PROFILE PAGE
+══════════════════════════════════════════ */
+.profile-avatar {
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, var(--accent), var(--gold));
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(232,115,58,0.4);
+  margin-bottom: 12px;
+  font-family: 'Playfair Display', serif;
+}
+
+/* ══════════════════════════════════════════
+   INVENTORY LOW STOCK PULSE
+══════════════════════════════════════════ */
+.low-stock-pulse {
+  display: inline-block;
+  width: 8px; height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  animation: pulse-red 1.5s infinite;
+  box-shadow: 0 0 0 0 rgba(224,82,82,0.4);
+}
+@keyframes pulse-red {
+  0% { box-shadow: 0 0 0 0 rgba(224,82,82,0.4); }
+  70% { box-shadow: 0 0 0 8px rgba(224,82,82,0); }
+  100% { box-shadow: 0 0 0 0 rgba(224,82,82,0); }
+}
+
+/* ══════════════════════════════════════════
+   PAGE ENTRY ANIMATION
+══════════════════════════════════════════ */
+.page-enter {
+  animation: pageEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ══════════════════════════════════════════
+   MAIN CONTENT DIVIDER
+══════════════════════════════════════════ */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 24px 0;
+}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media (max-width: 1100px) {
+  .main-inner { padding: 24px 24px; }
+}
 @media (max-width: 900px) {
+  :root { --sidebar-w: 200px; }
   .stats-grid { grid-template-columns: 1fr 1fr; }
   .grid-3 { grid-template-columns: 1fr 1fr; }
   .grid-4 { grid-template-columns: 1fr 1fr; }
   .main-inner { padding: 20px 16px; }
+  .dash-hero { padding: 22px 22px; }
+  .dash-hero-title { font-size: 22px; }
+}
+@media (max-width: 640px) {
+  .app { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; max-height: 60px; flex-direction: row; overflow: visible; }
+  .sidebar-nav, .sidebar-footer { display: none; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .page-header-row { flex-direction: column; gap: 12px; align-items: stretch; }
+}
+
+/* ══════════════════════════════════════════
+   REPORT CHARTS (SVG bar)
+══════════════════════════════════════════ */
+.bar-chart-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.bar-chart-label { font-size: 12px; color: var(--text2); width: 100px; flex-shrink: 0; }
+.bar-chart-track {
+  flex: 1;
+  height: 6px;
+  background: var(--surface3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bar-chart-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 3px;
+  transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.bar-chart-val { font-size: 12px; font-weight: 600; color: var(--text); width: 50px; text-align: right; flex-shrink: 0; }
+
+/* ══════════════════════════════════════════
+   RESERVATION TIMELINE DOT
+══════════════════════════════════════════ */
+.res-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.res-dot-confirmed { background: var(--green); box-shadow: 0 0 8px rgba(61,158,106,0.5); }
+.res-dot-pending { background: var(--yellow); }
+.res-dot-cancelled { background: var(--text3); }
+
+/* ══════════════════════════════════════════
+   MENU ITEM CARDS
+══════════════════════════════════════════ */
+.menu-card-price {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accent2);
+  letter-spacing: -0.3px;
+  font-variant-numeric: tabular-nums;
 }
 </style>
 </head>
@@ -616,8 +1432,16 @@ function Layout({ page }) {
     <div className="app">
       <aside className="sidebar">
         <div className="sidebar-header">
-          <div className="sidebar-logo">🍽 Restaurant Manager</div>
-          {user && <div className="sidebar-user">{user.username} · {user.role}</div>}
+          <div className="sidebar-logo">
+            <div className="sidebar-logo-icon">🍽</div>
+            Ember
+          </div>
+          {user && (
+            <div className="sidebar-user">
+              <div className="sidebar-user-dot"/>
+              {user.username} · {user.role}
+            </div>
+          )}
         </div>
         <nav className="sidebar-nav">
           {navItems.map(item => (
@@ -626,7 +1450,7 @@ function Layout({ page }) {
               className={`nav-item${route === item.path || (item.path !== '/' && route.startsWith(item.path + '/')) ? ' active' : ''}`}
               onClick={() => navigate(item.path)}
             >
-              <Icon name={item.icon} size={16}/>
+              <Icon name={item.icon} size={15}/>
               {item.label}
               {item.badge > 0 && <span className="nav-badge">{item.badge}</span>}
             </button>
@@ -634,15 +1458,15 @@ function Layout({ page }) {
         </nav>
         <div className="sidebar-footer">
           <button className="nav-item" style={{ width: '100%' }} onClick={() => navigate('/profile')}>
-            <Icon name="profile" size={16}/> Profile
+            <Icon name="profile" size={15}/> Profile
           </button>
           <button className="nav-item" style={{ width: '100%', color: 'var(--red)' }} onClick={handleLogout}>
-            <Icon name="logout" size={16}/> Logout
+            <Icon name="logout" size={15}/> Sign Out
           </button>
         </div>
       </aside>
       <main className="main">
-        <div className="main-inner">{page}</div>
+        <div className="main-inner page-enter">{page}</div>
       </main>
     </div>
   );
@@ -668,8 +1492,9 @@ function LoginPage() {
     <div className="auth-wrap" style={{ paddingTop: window.location.protocol === 'file:' ? 60 : 20 }}>
       <ServerConfigBanner/>
       <div className="auth-card">
+        <div className="auth-logo-mark">🍽</div>
         <div className="auth-title">Welcome back</div>
-        <div className="auth-subtitle">Sign in to your restaurant management account</div>
+        <div className="auth-subtitle">Sign in to your restaurant dashboard</div>
         {error && <div className="error-box">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
@@ -680,7 +1505,7 @@ function LoginPage() {
             <label className="label">Password</label>
             <input className="input" type="password" value={password} onChange={e => setPassword(e.target.value)} required disabled={loading} autoComplete="current-password"/>
           </div>
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '10px' }} disabled={loading}>
+          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '11px' }} disabled={loading}>
             {loading ? 'Signing in…' : 'Sign In'}
           </button>
         </form>
@@ -695,7 +1520,7 @@ function LoginPage() {
         </div>
         <div className="auth-footer">
           <span className="auth-link" onClick={() => navigate('/forgot-password')}>Forgot password?</span>
-          <span style={{ margin: '0 8px' }}>·</span>
+          <span style={{ margin: '0 8px', color: 'var(--border-strong)' }}>·</span>
           Don't have an account?{' '}
           <span className="auth-link" onClick={() => navigate('/register')}>Sign up</span>
         </div>
@@ -739,8 +1564,9 @@ function RegisterPage() {
     <div className="auth-wrap" style={{ paddingTop: window.location.protocol === 'file:' ? 60 : 20 }}>
       <ServerConfigBanner/>
       <div className="auth-card">
+        <div className="auth-logo-mark">🍽</div>
         <div className="auth-title">Create account</div>
-        <div className="auth-subtitle">Sign up for restaurant management</div>
+        <div className="auth-subtitle">Join your restaurant management platform</div>
         {error && <div className="error-box">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
@@ -756,7 +1582,7 @@ function RegisterPage() {
             <input className="input" type="password" value={form.password} onChange={e => set('password', e.target.value)} required disabled={loading} minLength={8} autoComplete="new-password"/>
             <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 4 }}>At least 8 characters</div>
           </div>
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '10px' }} disabled={loading}>
+          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '11px' }} disabled={loading}>
             {loading ? 'Creating account…' : 'Create Account'}
           </button>
         </form>
@@ -917,9 +1743,12 @@ function DashboardPage() {
 
   if (user && user.role === 'admin' && overview) return (
     <div>
-      <div className="page-header">
-        <div className="page-title">Dashboard</div>
-        <div className="page-subtitle">Overview of your restaurant operations</div>
+      <div className="dash-hero">
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <div className="dash-hero-title">Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}, {user.username} 👋</div>
+          <div className="dash-hero-sub">Here's what's happening at your restaurant today.</div>
+          <div className="dash-hero-time">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+        </div>
       </div>
       <div className="stats-grid">
         {[
@@ -929,7 +1758,10 @@ function DashboardPage() {
           { label: 'Low Stock Items', value: overview.low_stock_items, sub: 'Items below threshold', icon: 'alert' },
         ].map(s => (
           <div key={s.label} className="stat-card">
-            <div className="stat-label">{s.label} <Icon name={s.icon} size={14}/></div>
+            <div className="stat-label">
+              {s.label}
+              <div className="stat-icon"><Icon name={s.icon} size={14}/></div>
+            </div>
             <div className="stat-value">{s.value}</div>
             <div className="stat-sub">{s.sub}</div>
           </div>
@@ -937,27 +1769,41 @@ function DashboardPage() {
       </div>
       <div className="grid-2">
         <div className="card">
-          <div className="card-header"><div className="card-title">Table Status</div></div>
+          <div className="card-header"><div className="card-title">Table Status</div><div className="card-desc">Current floor occupancy</div></div>
           <div className="card-body">
-            {[['Available', 'var(--green)', overview.tables.available], ['Occupied', 'var(--red)', overview.tables.occupied], ['Reserved', 'var(--yellow)', overview.tables.total - overview.tables.available - overview.tables.occupied]].map(([l, c, v]) => (
-              <div key={l} className="item-row">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ width: 10, height: 10, borderRadius: '50%', background: c }}/>
-                  {l}
+            {[
+              ['Available', 'var(--green)', overview.tables.available, overview.tables.total],
+              ['Occupied', 'var(--red)', overview.tables.occupied, overview.tables.total],
+              ['Reserved', 'var(--yellow)', Math.max(0, overview.tables.total - overview.tables.available - overview.tables.occupied), overview.tables.total]
+            ].map(([l, c, v, total]) => (
+              <div key={l} style={{ marginBottom: 14 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div style={{ width: 8, height: 8, borderRadius: '50%', background: c, boxShadow: `0 0 6px ${c}` }}/>
+                    <span style={{ fontSize: 13, color: 'var(--text2)' }}>{l}</span>
+                  </div>
+                  <strong style={{ fontSize: 13 }}>{v}</strong>
                 </div>
-                <strong>{v}</strong>
+                <div style={{ height: 4, background: 'var(--surface3)', borderRadius: 2, overflow: 'hidden' }}>
+                  <div style={{ height: '100%', width: total > 0 ? `${(v / total) * 100}%` : '0%', background: c, borderRadius: 2, transition: 'width 0.8s cubic-bezier(0.16,1,0.3,1)' }}/>
+                </div>
               </div>
             ))}
           </div>
         </div>
         <div className="card">
-          <div className="card-header"><div className="card-title">Quick Stats</div></div>
+          <div className="card-header"><div className="card-title">Quick Stats</div><div className="card-desc">Key operational metrics</div></div>
           <div className="card-body">
-            <div className="item-row"><span style={{ color: 'var(--text2)' }}>Active orders</span><strong>{overview.active_orders}</strong></div>
-            <div className="item-row"><span style={{ color: 'var(--text2)' }}>Avg revenue / table</span><strong>{overview.tables.total > 0 ? fmtCurrency(overview.total_revenue_all_time / overview.tables.total) : '$0.00'}</strong></div>
+            <div className="item-row"><span style={{ color: 'var(--text2)', fontSize: 13 }}>Active orders</span><strong>{overview.active_orders}</strong></div>
+            <div className="item-row"><span style={{ color: 'var(--text2)', fontSize: 13 }}>Avg revenue / table</span><strong>{overview.tables.total > 0 ? fmtCurrency(overview.total_revenue_all_time / overview.tables.total) : '$0.00'}</strong></div>
+            <div className="item-row"><span style={{ color: 'var(--text2)', fontSize: 13 }}>Occupancy rate</span><strong>{overview.tables.total > 0 ? Math.round((overview.tables.occupied / overview.tables.total) * 100) : 0}%</strong></div>
             {overview.low_stock_items > 0 && (
-              <div className="item-row" style={{ color: 'var(--red)' }}>
-                <span>⚠ Low stock alerts</span><strong>{overview.low_stock_items}</strong>
+              <div className="item-row">
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--red)', fontSize: 13 }}>
+                  <span className="low-stock-pulse"/>
+                  Low stock alerts
+                </span>
+                <strong style={{ color: 'var(--red)' }}>{overview.low_stock_items}</strong>
               </div>
             )}
           </div>
@@ -968,9 +1814,12 @@ function DashboardPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <div className="page-title">Welcome, {user ? user.username : ''}!</div>
-        <div className="page-subtitle">Manage restaurant operations</div>
+      <div className="dash-hero">
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <div className="dash-hero-title">Welcome, {user ? user.username : ''}!</div>
+          <div className="dash-hero-sub">Manage your restaurant operations from here.</div>
+          <div className="dash-hero-time">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+        </div>
       </div>
       <div className="grid-3">
         {[
@@ -978,8 +1827,12 @@ function DashboardPage() {
           { icon: 'orders', title: 'Orders', sub: 'View and manage orders', path: '/orders' },
           { icon: 'tables', title: 'Tables', sub: 'Manage table availability', path: '/tables' },
         ].map(c => (
-          <div key={c.title} className="card" style={{ padding: 24, cursor: 'pointer' }} onClick={() => navigate(c.path)}>
-            <div style={{ marginBottom: 10, color: 'var(--accent)' }}><Icon name={c.icon} size={28}/></div>
+          <div key={c.title} className="card" style={{ padding: 24, cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s, border-color 0.2s' }}
+            onClick={() => navigate(c.path)}
+            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; e.currentTarget.style.borderColor = 'var(--border-strong)'; }}
+            onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; e.currentTarget.style.borderColor = ''; }}
+          >
+            <div style={{ marginBottom: 14, width: 44, height: 44, background: 'var(--accent-dim)', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent2)' }}><Icon name={c.icon} size={22}/></div>
             <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>{c.title}</div>
             <div style={{ color: 'var(--text3)', fontSize: 13 }}>{c.sub}</div>
           </div>
@@ -1066,7 +1919,7 @@ function MenuPage() {
                 {item.description || 'No description'}
               </p>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 18, fontWeight: 700 }}>{fmtCurrency(item.price)}</span>
+                <span className="menu-card-price">{fmtCurrency(item.price)}</span>
                 {canEdit && (
                   <div style={{ display: 'flex', gap: 6 }}>
                     <button className="btn btn-secondary btn-sm btn-icon" onClick={() => setModal({ item })}>
@@ -1084,7 +1937,13 @@ function MenuPage() {
           </div>
         ))}
       </div>
-      {filtered.length === 0 && <div className="empty"><div className="empty-icon">🍽</div>No menu items found</div>}
+      {filtered.length === 0 && (
+        <div className="empty">
+          <div className="empty-icon">🍽</div>
+          <div className="empty-title">No menu items found</div>
+          <div className="empty-sub">Try a different category filter or add a new item.</div>
+        </div>
+      )}
       {modal !== null && (
         <MenuItemModal cats={cats} item={modal.item} onSave={handleSave} onClose={() => setModal(null)}/>
       )}
@@ -1211,7 +2070,13 @@ function OrdersPage() {
           </div>
         ))}
       </div>
-      {orders.length === 0 && <div className="empty"><div className="empty-icon">📋</div>No orders found</div>}
+      {orders.length === 0 && (
+        <div className="empty">
+          <div className="empty-icon">📋</div>
+          <div className="empty-title">No orders found</div>
+          <div className="empty-sub">Orders will appear here once placed.</div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1400,7 +2265,13 @@ function TablesPage() {
           </div>
         ))}
       </div>
-      {tables.length === 0 && <div className="empty"><div className="empty-icon">🪑</div>No tables found</div>}
+      {tables.length === 0 && (
+        <div className="empty">
+          <div className="empty-icon">🪑</div>
+          <div className="empty-title">No tables found</div>
+          <div className="empty-sub">Add tables to start managing floor capacity.</div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1461,7 +2332,13 @@ function ReservationsPage() {
           </div>
         ))}
       </div>
-      {reservations.length === 0 && <div className="empty"><div className="empty-icon">📅</div>No reservations found</div>}
+      {reservations.length === 0 && (
+        <div className="empty">
+          <div className="empty-icon">📅</div>
+          <div className="empty-title">No reservations yet</div>
+          <div className="empty-sub">Reservations will appear here when guests book.</div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1536,7 +2413,13 @@ function InventoryPage() {
           );
         })}
       </div>
-      {inventory.length === 0 && <div className="empty"><div className="empty-icon">📦</div>No inventory items found</div>}
+      {inventory.length === 0 && (
+        <div className="empty">
+          <div className="empty-icon">📦</div>
+          <div className="empty-title">No inventory items</div>
+          <div className="empty-sub">Add ingredients and supplies to track stock levels.</div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1567,23 +2450,38 @@ function ProfilePage() {
     <div style={{ maxWidth: 640 }}>
       <div className="page-header"><div className="page-title">Profile</div><div className="page-subtitle">Manage your account settings</div></div>
       <div className="card" style={{ marginBottom: 20 }}>
-        <div className="card-header"><div className="card-title">Account Information</div></div>
+        <div className="card-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div className="profile-avatar">{user.username.charAt(0).toUpperCase()}</div>
+            <div>
+              <div className="card-title" style={{ fontSize: 16 }}>{user.username}</div>
+              <div className="card-desc">{user.email}</div>
+              <div style={{ marginTop: 6 }}>
+                <span className={`badge ${user.role === 'admin' ? 'badge-default' : 'badge-secondary'}`}>{user.role}</span>
+                {user.is_verified && <span className="badge badge-success" style={{ marginLeft: 6 }}>Verified</span>}
+              </div>
+            </div>
+          </div>
+        </div>
         <div className="card-body">
           <div className="grid-2" style={{ gap: 16 }}>
-            {[['Username', user.username], ['Email', user.email], ['Role', user.role], ['Member Since', fmtDate(user.created_at)], ['Status', user.is_active ? 'Active' : 'Inactive'], ['Email Verified', user.is_verified ? 'Yes ✓' : 'No ✗']].map(([l, v]) => (
-              <div key={l}><div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 2, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{l}</div><div style={{ fontWeight: 600 }}>{v}</div></div>
+            {[['Username', user.username], ['Email', user.email], ['Role', user.role], ['Member Since', fmtDate(user.created_at)], ['Status', user.is_active ? 'Active' : 'Inactive'], ['Email Verified', user.is_verified ? 'Verified ✓' : 'Not verified']].map(([l, v]) => (
+              <div key={l}>
+                <div style={{ fontSize: 10.5, color: 'var(--text3)', marginBottom: 3, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{l}</div>
+                <div style={{ fontWeight: 600, fontSize: 13 }}>{v}</div>
+              </div>
             ))}
           </div>
         </div>
       </div>
       <div className="card">
-        <div className="card-header"><div className="card-title">Change Password</div></div>
+        <div className="card-header"><div className="card-title">Change Password</div><div className="card-desc">Use a strong password to keep your account secure</div></div>
         <div className="card-body">
           <form onSubmit={handleSubmit}>
             <div className="form-group"><label className="label">Current Password</label><input className="input" type="password" value={form.current} onChange={e => setForm(f => ({ ...f, current: e.target.value }))} required disabled={loading} autoComplete="current-password"/></div>
             <div className="form-group"><label className="label">New Password</label><input className="input" type="password" value={form.newPw} onChange={e => setForm(f => ({ ...f, newPw: e.target.value }))} required minLength={8} disabled={loading} autoComplete="new-password"/></div>
             <div className="form-group"><label className="label">Confirm New Password</label><input className="input" type="password" value={form.confirm} onChange={e => setForm(f => ({ ...f, confirm: e.target.value }))} required minLength={8} disabled={loading} autoComplete="new-password"/></div>
-            <button type="submit" className="btn btn-primary" disabled={loading}>{loading ? 'Changing…' : 'Change Password'}</button>
+            <button type="submit" className="btn btn-primary" disabled={loading}>{loading ? 'Updating…' : 'Update Password'}</button>
           </form>
         </div>
       </div>
@@ -1673,7 +2571,10 @@ function AdminReportsPage() {
           { label: 'Avg Order Value', value: fmtCurrency(dailySales ? dailySales.average_order_value : 0), sub: 'Average per order', icon: 'trending' },
         ].map(s => (
           <div key={s.label} className="stat-card">
-            <div className="stat-label">{s.label} <Icon name={s.icon} size={14}/></div>
+            <div className="stat-label">
+              {s.label}
+              <div className="stat-icon"><Icon name={s.icon} size={14}/></div>
+            </div>
             <div className="stat-value">{s.value}</div>
             <div className="stat-sub">{s.sub}</div>
           </div>
@@ -1683,18 +2584,26 @@ function AdminReportsPage() {
         <div className="card">
           <div className="card-header"><div className="card-title">Top Selling Items</div><div className="card-desc">Best performing menu items</div></div>
           <div className="card-body">
-            {topItems.map((item, i) => (
-              <div key={item.id} className="item-row">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 12, flexShrink: 0 }}>{i + 1}</div>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: 13 }}>{item.name}</div>
-                    <div style={{ fontSize: 12, color: 'var(--text3)' }}>{item.total_sold} sold</div>
+            {topItems.length > 0 && (() => {
+              const maxRevenue = Math.max(...topItems.map(i => i.total_revenue), 1);
+              return topItems.map((item, i) => (
+                <div key={item.id} style={{ marginBottom: 16 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, alignItems: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <div style={{ width: 22, height: 22, borderRadius: '50%', background: 'var(--accent-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 11, color: 'var(--accent2)', flexShrink: 0 }}>{i + 1}</div>
+                      <div>
+                        <div style={{ fontWeight: 600, fontSize: 13 }}>{item.name}</div>
+                        <div style={{ fontSize: 11, color: 'var(--text3)' }}>{item.total_sold} sold</div>
+                      </div>
+                    </div>
+                    <span style={{ fontWeight: 700, fontSize: 13, color: 'var(--accent2)' }}>{fmtCurrency(item.total_revenue)}</span>
+                  </div>
+                  <div style={{ height: 4, background: 'var(--surface3)', borderRadius: 2, overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${(item.total_revenue / maxRevenue) * 100}%`, background: 'linear-gradient(90deg, var(--accent), var(--accent2))', borderRadius: 2, transition: 'width 0.8s cubic-bezier(0.16,1,0.3,1)' }}/>
                   </div>
                 </div>
-                <span style={{ fontWeight: 700 }}>{fmtCurrency(item.total_revenue)}</span>
-              </div>
-            ))}
+              ));
+            })()}
             {topItems.length === 0 && <div style={{ textAlign: 'center', color: 'var(--text3)', padding: 20 }}>No data available</div>}
           </div>
         </div>
