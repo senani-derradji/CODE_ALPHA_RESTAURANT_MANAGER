@@ -5,16 +5,21 @@ from app.database import get_db
 from app import models, schemas
 from app.security import get_current_user, require_admin
 from app.services.table_service import TableService
+from app.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 router = APIRouter()
 
+
+# ── Public ────────────────────────────────────────────────────────────────────
 
 @router.get("/", response_model=list[schemas.TableOut])
 async def list_tables(
     status: models.TableStatus = None,
     db: AsyncSession = Depends(get_db),
-    _: models.User = Depends(get_current_user),
 ):
+    logger.info("Listing tables (public), status filter: %s", status)
     return await TableService(db).list_tables(status)
 
 

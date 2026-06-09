@@ -1,16 +1,14 @@
-
-from __future__ import annotations
-
-from app.utils.logger import get_logger
-logger = get_logger(__name__)
-
 """Table service."""
+from __future__ import annotations
 
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from app import models, schemas
+from app.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class TableService:

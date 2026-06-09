@@ -55,7 +55,6 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
-# ── Global exception handler ──────────────────────────────────────────────────
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     logger.exception("Unhandled exception on %s %s: %s", request.method, request.url.path, exc)
@@ -65,10 +64,6 @@ async def global_exception_handler(request: Request, exc: Exception):
     )
 
 
-# ── CORS — must be registered before custom HTTP middleware ───────────────────
-# In Starlette, middlewares execute in LIFO registration order. By adding CORS
-# first (outermost layer), it handles OPTIONS preflight before any other
-# middleware runs, preventing the 400 responses on preflight requests.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.origins_list,
@@ -78,7 +73,6 @@ app.add_middleware(
 )
 
 
-# ── Security headers middleware (runs inside CORS layer) ──────────────────────
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
     logger.debug("Incoming request: %s %s", request.method, request.url.path)
@@ -92,7 +86,7 @@ async def add_security_headers(request: Request, call_next):
     return response
 
 
-# ── Routers ───────────────────────────────────────────────────────────────────
+# ── API Routers ───────────────────────────────────────────────────────────────
 app.include_router(auth.router,         prefix="/auth",         tags=["Auth"])
 app.include_router(oauth_router,        prefix="/auth",         tags=["OAuth2"])
 app.include_router(menu.router,         prefix="/menu",         tags=["Menu"])
@@ -103,21 +97,29 @@ app.include_router(inventory.router,    prefix="/inventory",    tags=["Inventory
 app.include_router(reports.router,      prefix="/reports",      tags=["Reports"])
 
 
-# ── Serve frontend ────────────────────────────────────────────────────────────
-# Serve the single-page frontend at / so it shares the same origin as the API,
-# eliminating all CORS issues for the browser.
+# ── Frontend (SPA) ────────────────────────────────────────────────────────────
+# FIX: removed the duplicate @app.get("/") definition and the StaticFiles mount
+# that was added below it. Having two @app.get("/") handlers means Python
+# silently keeps only the last one, which broke the first route. The StaticFiles
+# mount at /static is also redundant since the SPA is served as a single file.
+
 _FRONTEND = Path(__file__).parent.parent / "frontend" / "index.html"
+
 
 @app.get("/", tags=["Frontend"])
 async def serve_frontend():
     return FileResponse(_FRONTEND)
 
-# Catch-all: return the SPA for any non-API path so client-side routing works
+
+# Catch-all: return the SPA for any non-API path so client-side routing works.
 @app.get("/{full_path:path}", tags=["Frontend"], include_in_schema=False)
 async def spa_fallback(full_path: str):
     # Don't intercept API or docs paths
-    if full_path.startswith(("auth/", "menu/", "orders/", "tables/", "reservations/",
-                              "inventory/", "reports/", "docs", "redoc", "openapi.json")):
+    if full_path.startswith((
+        "auth/", "menu/", "orders/", "tables/", "reservations/",
+        "inventory/", "reports/", "docs", "redoc", "openapi.json",
+        "static/",
+    )):
         return JSONResponse(status_code=404, content={"detail": "Not found"})
     return FileResponse(_FRONTEND)
 

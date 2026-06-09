@@ -60,6 +60,8 @@ class User(Base):
     password_reset_token      = Column(String, nullable=True, index=True)
     password_reset_expires_at = Column(DateTime, nullable=True)
 
+    orders = relationship("Order", back_populates="user")
+
 
 class Category(Base):
     __tablename__ = "categories"
@@ -99,6 +101,9 @@ class Order(Base):
     __tablename__ = "orders"
 
     id         = Column(Integer, primary_key=True, index=True)
+    # FIX: added user_id so every order is owned by the user who placed it.
+    # Nullable so existing rows (no owner) are not broken; new orders always set it.
+    user_id    = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
     table_id   = Column(Integer, ForeignKey("tables.id"), nullable=False)
     status     = Column(Enum(OrderStatus), default=OrderStatus.pending)
     total      = Column(Float, default=0.0)
@@ -106,6 +111,7 @@ class Order(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+    user  = relationship("User", back_populates="orders")
     table = relationship("Table", back_populates="orders", lazy="selectin")
     items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan", lazy="selectin")
 
@@ -129,14 +135,14 @@ class Reservation(Base):
     id             = Column(Integer, primary_key=True, index=True)
     table_id       = Column(Integer, ForeignKey("tables.id"), nullable=False)
     customer_name  = Column(String(100), nullable=False)
-    customer_email = Column(String(100), nullable=True)   # ← new: for email notifications
+    customer_email = Column(String(100), nullable=True)
     customer_phone = Column(String(20), nullable=True)
     party_size     = Column(Integer, nullable=False)
     reserved_at    = Column(DateTime, nullable=False)
     status         = Column(Enum(ReservationStatus), default=ReservationStatus.pending)
     notes          = Column(Text, nullable=True)
     created_at     = Column(DateTime, default=datetime.utcnow)
-    reminder_sent  = Column(Boolean, default=False, nullable=False)  # ← tracks 12h reminder
+    reminder_sent  = Column(Boolean, default=False, nullable=False)
 
     table = relationship("Table", back_populates="reservations", lazy="selectin")
 

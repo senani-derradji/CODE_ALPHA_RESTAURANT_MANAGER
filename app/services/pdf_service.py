@@ -1,8 +1,3 @@
-"""
-PDF generation for reservation confirmations.
-Uses reportlab (lightweight, no external dependencies).
-Falls back to a plain-text placeholder if reportlab is not installed.
-"""
 from __future__ import annotations
 
 import io

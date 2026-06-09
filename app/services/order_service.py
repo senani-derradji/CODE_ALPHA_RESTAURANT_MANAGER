@@ -1,16 +1,14 @@
-
-from __future__ import annotations
-
-from app.utils.logger import get_logger
-logger = get_logger(__name__)
-
 """Order service."""
+from __future__ import annotations
 
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from app import models, schemas
+from app.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class OrderService:
@@ -26,7 +24,11 @@ class OrderService:
             raise HTTPException(status_code=404, detail="Order not found")
         return order
 
-    async def place_order(self, payload: schemas.OrderCreate) -> models.Order:
+    async def place_order(
+        self,
+        payload: schemas.OrderCreate,
+        current_user: models.User,           # FIX: accept the placing user
+    ) -> models.Order:
         # 1. Validate table
         result = await self.db.execute(
             select(models.Table).where(models.Table.id == payload.table_id)
@@ -58,8 +60,9 @@ class OrderService:
                 )
             )
 
-        # 3. Persist order
+        # 3. Persist order — FIX: set user_id from the authenticated user
         order = models.Order(
+            user_id=current_user.id,
             table_id=payload.table_id,
             total=round(total, 2),
             notes=payload.notes,
@@ -72,19 +75,52 @@ class OrderService:
 
         await self.db.commit()
         await self.db.refresh(order)
+        logger.info("Order #%s placed by user %s", order.id, current_user.username)
         return order
 
-    async def list_orders(self, status: models.OrderStatus | None = None) -> list[models.Order]:
+    async def list_orders(
+        self,
+        current_user: models.User,           # FIX: accept user for RBAC filtering
+        status: models.OrderStatus | None = None,
+    ) -> list[models.Order]:
         q = select(models.Order).order_by(models.Order.created_at.desc())
+
+        # FIX: regular users only see their own orders;
+        #      admin and staff see everything (kitchen / management view)
+        if current_user.role == models.UserRole.user:
+            q = q.where(models.Order.user_id == current_user.id)
+
         if status:
             q = q.where(models.Order.status == status)
+
         result = await self.db.execute(q)
         return result.scalars().all()
 
-    async def get_order(self, order_id: int) -> models.Order:
-        return await self._get_order(order_id)
+    async def get_order(
+        self,
+        order_id: int,
+        current_user: models.User,           # FIX: enforce ownership for regular users
+    ) -> models.Order:
+        order = await self._get_order(order_id)
+        if (
+            current_user.role == models.UserRole.user
+            and order.user_id != current_user.id
+        ):
+            # Return 404 rather than 403 — don't leak order existence to other users
+            raise HTTPException(status_code=404, detail="Order not found")
+        return order
 
-    async def update_status(self, order_id: int, payload: schemas.OrderStatusUpdate) -> models.Order:
+    async def update_status(
+        self,
+        order_id: int,
+        payload: schemas.OrderStatusUpdate,
+        current_user: models.User,           # FIX: regular users cannot change status
+    ) -> models.Order:
+        if current_user.role == models.UserRole.user:
+            raise HTTPException(
+                status_code=403,
+                detail="Only staff or admin can update order status",
+            )
         order = await self._get_order(order_id)
         order.status = payload.status
 
